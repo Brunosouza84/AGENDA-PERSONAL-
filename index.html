@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Agenda & Cobrança Personal Trainer</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --surface: #171a21;
+    --surface-2: #1f242e;
+    --border: #2b313e;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #22c55e;
+    --accent-hover: #16a34a;
+    --accent-soft: rgba(34, 197, 94, 0.14);
+    --blue: #3b82f6;
+    --blue-soft: rgba(59, 130, 246, 0.15);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --whatsapp: #25D366;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent-soft); border: 1px solid var(--accent);
+    display: grid; place-items: center; color: var(--accent); font-weight: 800; font-size: 18px;
+  }
+  .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand p { font-size: 12px; color: var(--text-muted); }
+
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  button, .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+    text-decoration: none;
+  }
+  button:hover, .btn:hover { border-color: #475569; background: #262c38; }
+  button.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
+  button.primary:hover { background: var(--accent-hover); }
+  button.whatsapp, .btn.whatsapp { background: rgba(37, 211, 102, 0.16); color: #4ade80; border-color: rgba(37, 211, 102, 0.45); }
+  button.whatsapp:hover, .btn.whatsapp:hover { background: #25D366; color: #052e16; }
+  button.danger { color: var(--danger); border-color: rgba(239,68,68,0.35); }
+  button.danger:hover { background: var(--danger-soft); }
+  button.sm, .btn.sm { padding: 5px 10px; font-size: 12px; }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 24px; }
+
+  /* KPIs */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .kpi-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+  .kpi-value { font-size: 26px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 12px; color: var(--text-muted); }
+  .kpi-accent { color: var(--accent); }
+  .kpi-amber { color: var(--amber); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 10px 16px;
+    color: var(--text-muted);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); background: transparent; }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-badge {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 16px;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--text-muted); align-items: center; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 5px; }
+
+  /* Schedule Grid */
+  .schedule-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+  }
+  table.grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+    table-layout: fixed;
+  }
+  .grid-table th {
+    background: var(--surface-2);
+    padding: 12px 8px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+  .grid-table th:first-child { width: 76px; }
+  .grid-table td {
+    border-bottom: 1px solid rgba(43, 49, 62, 0.65);
+    border-right: 1px solid var(--border);
+    height: 36px;
+    padding: 2px 4px;
+    vertical-align: middle;
+    font-size: 12px;
+  }
+  .time-cell {
+    text-align: center;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: rgba(31, 36, 46, 0.45);
+    font-variant-numeric: tabular-nums;
+  }
+  .slot-free {
+    text-align: center;
+    color: rgba(34, 197, 94, 0.65);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.12s;
+  }
+  .slot-free:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .slot-gap {
+    text-align: center;
+    color: rgba(148, 163, 184, 0.35);
+    background: rgba(148, 163, 184, 0.03);
+    font-size: 11px;
+    user-select: none;
+  }
+  .slot-busy {
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-weight: 600;
+    cursor: pointer;
+    vertical-align: top !important;
+    transition: transform 0.1s, filter 0.15s;
+  }
+  .slot-busy:hover { filter: brightness(1.12); }
+  .slot-busy .client-title { display: block; font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .slot-busy .client-meta { display: block; font-size: 11px; opacity: 0.85; font-weight: 500; }
+
+  /* Cards & Lists */
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; }
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .panel-card h3 { font-size: 15px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+  .free-day-row {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .free-day-row:last-child { border-bottom: none; }
+  .badge-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .badge:hover { background: var(--accent); color: #052e16; }
+  .badge.empty { background: var(--danger-soft); color: var(--danger); border-color: transparent; cursor: default; }
+
+  /* Status Pills */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pill.paid { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(34, 197, 94, 0.3); }
+  .pill.soon { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+  .pill.overdue { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); }
+  .pill.upcoming { background: var(--blue-soft); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+
+  /* Reminder Card */
+  .reminder-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .reminder-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .reminder-msg {
+    background: rgba(15, 17, 21, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #cbd5e1;
+    white-space: pre-line;
+  }
+  .reminder-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  /* Data Table */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th, .data-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  .data-table th { color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; background: var(--surface-2); }
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Bar Chart */
+  .bar-row { margin-bottom: 12px; }
+  .bar-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .bar-track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s ease; }
+
+  /* Inputs & Modals */
+  input, select, textarea {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    width: 100%;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+  .form-group { margin-bottom: 14px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    display: none; place-items: center; z-index: 100; padding: 16px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .session-item {
+    display: grid; grid-template-columns: 1fr 1fr 90px auto; gap: 8px;
+    align-items: center; margin-bottom: 8px;
+  }
+  .alert-error {
+    background: var(--danger-soft); border: 1px solid var(--danger);
+    color: #fca5a5; padding: 10px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 14px; display: none;
+  }
+  .info-box {
+    background: var(--blue-soft);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #bfdbfe;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .code-block {
+    background: #0b0d10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: #a7f3d0;
+    overflow-x: auto;
+    white-space: pre;
+    max-height: 290px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--surface-2);
+    border: 1px solid var(--accent); color: var(--text); padding: 12px 18px;
+    border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 200;
+    transform: translateY(100px); opacity: 0; transition: all 0.25s ease;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">PT</div>
+    <div>
+      <h1>Agenda & Cobrança — Personal Trainer</h1>
+      <p id="header-subtitle">Painel de Gestão de Horários, Faturamento e Lembretes WhatsApp</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="primary" onclick="openClientModal()">+ Novo Cliente</button>
+    <button onclick="document.getElementById('import-file').click()">Importar JSON</button>
+    <button onclick="exportJSON()">Exportar JSON</button>
+    <button onclick="openConfigModal()">Configurações</button>
+    <button class="sm" onclick="resetDefaultData()" title="Restaurar dados originais do arquivo">Restaurar Padrão</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)">
+  </div>
+</header>
+
+<main>
+  <!-- KPIs -->
+  <section class="kpi-grid" id="kpi-container"></section>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="tab-quadro" onclick="switchTab(this)">Quadro Semanal</button>
+    <button class="tab-btn" data-tab="tab-vagas" onclick="switchTab(this)">Vagas & Busca Rápida</button>
+    <button class="tab-btn" data-tab="tab-cobrancas" onclick="switchTab(this)">
+      Assistente de Cobrança <span class="tab-badge" id="badge-pendentes">0</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-clientes" onclick="switchTab(this)">Clientes & Planos</button>
+    <button class="tab-btn" data-tab="tab-financeiro" onclick="switchTab(this)">Análise Financeira</button>
+  </nav>
+
+  <!-- TAB 1: QUADRO SEMANAL -->
+  <section id="tab-quadro" class="tab-panel active">
+    <div class="toolbar">
+      <div class="legend">
+        <span><i class="dot" style="background:var(--accent)"></i>Livre ≥ 1h (clique para agendar)</span>
+        <span><i class="dot" style="background:rgba(148,163,184,0.35)"></i>Intervalo curto (30m)</span>
+        <span><i class="dot" style="background:var(--blue)"></i>Ocupado (clique para editar)</span>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <select id="filter-client" onchange="renderSchedule()" style="width:220px;">
+          <option value="">Todos os clientes</option>
+        </select>
+      </div>
+    </div>
+    <div class="schedule-wrap">
+      <table class="grid-table" id="schedule-table"></table>
+    </div>
+  </section>
+
+  <!-- TAB 2: VAGAS & BUSCA -->
+  <section id="tab-vagas" class="tab-panel">
+    <div class="panel-card">
+      <h3>
+        <span>Buscar Horário de Início Disponível (mín. 60 min)</span>
+        <select id="search-duration" onchange="renderVacancies()" style="width:145px;">
+          <option value="60" selected>60 min (1h)</option>
+          <option value="90">90 min (1h30)</option>
+          <option value="120">120 min (2h)</option>
+        </select>
+      </h3>
+      <div id="vacancy-slots-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: ASSISTENTE DE COBRANÇA WHATSAPP -->
+  <section id="tab-cobrancas" class="tab-panel">
+    <div class="info-box">
+      <strong>Como funciona o Assistente de Cobrança:</strong> Configure sua chave Pix e quantos dias antes deseja lembrar o aluno.
+      Os alunos com vencimento próximo ou em aberto aparecem prontos abaixo com a contagem exata de dias e botão de envio direto no WhatsApp.
+      Para disparos 100% automáticos em segundo plano (sem precisar clicar), utilize o script gerador na coluna à direita conectado ao seu <code>agenda_personal.json</code>.
+    </div>
+
+    <div class="two-col">
+      <!-- Fila de Lembretes do Mês -->
+      <div class="panel-card">
+        <h3>
+          <span>Fila de Lembretes — <span id="mes-referencia-label"></span></span>
+          <div style="display:flex; gap:6px;">
+            <select id="filtro-status-cobranca" onchange="renderCobrancas()" style="width:165px;">
+              <option value="todos">Todos os alunos</option>
+              <option value="alerta" selected>Em alerta / vencendo</option>
+              <option value="pendentes">Todos pendentes</option>
+              <option value="pagos">Já pagos no mês</option>
+            </select>
+            <button class="sm" onclick="resetarPagamentosMes()" title="Iniciar novo mês marcando todos como pendentes">Novo Mês</button>
+          </div>
+        </h3>
+        <div id="cobrancas-list"></div>
+      </div>
+
+      <!-- Configuração de Template & Automação -->
+      <div class="panel-card">
+        <h3>Configurar Mensagem & Automação</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Antecedência do Lembrete (dias)</label>
+            <select id="cob-dias-antes" onchange="saveCobrancaConfig()">
+              <option value="1">1 dia antes</option>
+              <option value="2">2 dias antes</option>
+              <option value="3" selected>3 dias antes</option>
+              <option value="5">5 dias antes</option>
+              <option value="7">7 dias antes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sua Chave Pix</label>
+            <input type="text" id="cob-pix" placeholder="Ex: seuemail@pix.com.br ou CPF" oninput="saveCobrancaConfig()">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Modelo da Mensagem (variáveis: {nome}, {valor}, {dia_venc}, {dias_faltam}, {pix})</label>
+          <textarea id="cob-template" rows="4" oninput="saveCobrancaConfig()"></textarea>
+        </div>
+
+        <div style="border-top: 1px solid var(--border); padding-top: 14px; margin-top: 10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:13px;">Automação 100% Automática (WhatsApp Cloud API / Make)</strong>
+            <button class="sm primary" onclick="copyAutomationScript()">Copiar Script Python</button>
+          </div>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+            Exporte seu <code>agenda_personal.json</code> (que já inclui telefone, dia de vencimento e status pago) e agende este script diário (ex: 09:00 no GitHub Actions, Make ou Agendador do Windows) para disparo automático sem cliques:
+          </p>
+          <div class="code-block" id="automation-code-preview"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CLIENTES -->
+  <section id="tab-clientes" class="tab-panel">
+    <div class="panel-card" style="overflow-x:auto;">
+      <div class="toolbar">
+        <h3>Clientes Cadastrados</h3>
+        <input type="text" id="search-client-input" placeholder="Buscar por nome..." oninput="renderClientsTable()" style="max-width:260px;">
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>WhatsApp</th>
+            <th>Horários Fixos</th>
+            <th>Mensalidade</th>
+            <th>Vencimento</th>
+            <th>Status Mês</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="clients-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 5: FINANCEIRO -->
+  <section id="tab-financeiro" class="tab-panel">
+    <div class="two-col">
+      <div class="panel-card">
+        <h3>Receita Mensal por Cliente</h3>
+        <div id="finance-bars"></div>
+      </div>
+      <div class="panel-card">
+        <h3>Ocupação e Receita por Dia da Semana</h3>
+        <div id="day-stats"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL CLIENTE -->
+<div class="modal-backdrop" id="client-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-client-title" style="font-size:18px;">Novo Cliente</h2>
+      <button class="sm" onclick="closeModal('client-modal')">✕</button>
+    </div>
+    <div class="alert-error" id="client-error"></div>
+    <input type="hidden" id="edit-client-id">
+    <div class="form-group">
+      <label>Nome do Cliente ou Dupla *</label>
+      <input type="text" id="field-nome" placeholder="Ex: Carlos e Deise">
+    </div>
+    <div class="form-row-3">
+      <div class="form-group">
+        <label>Valor Mensal (R$) *</label>
+        <input type="number" id="field-valor" step="0.01" min="0" placeholder="650.00">
+      </div>
+      <div class="form-group">
+        <label>Dia Vencimento (1-31) *</label>
+        <input type="number" id="field-vencimento" min="1" max="31" value="10">
+      </div>
+      <div class="form-group">
+        <label>Status no Mês</label>
+        <select id="field-pago">
+          <option value="false">Pendente</option>
+          <option value="true">Pago</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>WhatsApp com DDD (Ex: 82999998888)</label>
+      <input type="text" id="field-telefone" placeholder="82999998888">
+    </div>
+    <div class="form-group">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <label style="margin:0;">Sessões Semanais *</label>
+        <button type="button" class="sm" onclick="addSessionRow()">+ Adicionar Horário</button>
+      </div>
+      <div id="sessions-container"></div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+      <button onclick="closeModal('client-modal')">Cancelar</button>
+      <button class="primary" onclick="saveClient()">Salvar Cliente</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIGURAÇÕES -->
+<div class="modal-backdrop" id="config-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 style="font-size:18px;">Configurações da Agenda</h2>
+      <button class="sm" onclick="closeModal('config-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Início do Expediente</label>
+        <input type="time" id="cfg-inicio">
+      </div>
+      <div class="form-group">
+        <label>Fim do Expediente</label>
+        <input type="time" id="cfg-fim">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Intervalo da Grade (minutos)</label>
+      <select id="cfg-passo">
+        <option value="15">15 minutos</option>
+        <option value="30">30 minutos</option>
+        <option value="60">60 minutos</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Dias de Atendimento</label>
+      <div id="cfg-dias-checks" style="display:flex; flex-wrap:wrap; gap:12px; margin-top:6px;"></div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+      <button onclick="closeModal('config-modal')">Cancelar</button>
+      <button class="primary" onclick="saveConfig()">Salvar Configurações</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+const DIAS_FULL = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
+const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+const PALETTE = [
+  { bg: "rgba(59, 130, 246, 0.22)", border: "#3b82f6", text: "#93c5fd" },
+  { bg: "rgba(168, 85, 247, 0.22)", border: "#a855f7", text: "#d8b4fe" },
+  { bg: "rgba(236, 72, 153, 0.22)", border: "#ec4899", text: "#f9a8d4" },
+  { bg: "rgba(245, 158, 11, 0.22)", border: "#f59e0b", text: "#fcd34d" },
+  { bg: "rgba(20, 184, 166, 0.22)", border: "#14b8a6", text: "#5eead4" },
+  { bg: "rgba(99, 102, 241, 0.22)", border: "#6366f1", text: "#a5b4fc" },
+  { bg: "rgba(249, 115, 22, 0.22)", border: "#f97316", text: "#fdba74" },
+  { bg: "rgba(6, 182, 212, 0.22)",  border: "#06b6d4", text: "#67e8f9" },
+  { bg: "rgba(132, 204, 22, 0.22)", border: "#84cc16", text: "#bef264" }
+];
+
+const DEFAULT_TEMPLATE = "Olá, {nome}! Tudo bem? Passando para lembrar que a sua mensalidade de personal ({valor}) vence no dia {dia_venc} ({dias_faltam}).\nChave Pix: {pix}\nQualquer dúvida, estou à disposição!";
+
+const DEFAULT_DATA = {
+  "config": { "inicio": "05:00", "fim": "22:00", "passo": 30, "dias": [0, 1, 2, 3, 4] },
+  "cobranca": {
+    "diasAntes": 3,
+    "pix": "seuemail@pix.com.br",
+    "template": DEFAULT_TEMPLATE
+  },
+  "clientes": [
+    { "id": 1, "nome": "Carlos e Deise", "valor": 650.0, "telefone": "", "diaVencimento": 5, "pago": false, "horarios": [{ "dia": 0, "hora": "05:00", "duracao": 60 }, { "dia": 2, "hora": "05:00", "duracao": 60 }] },
+    { "id": 2, "nome": "Abimael e Leandro", "valor": 950.0, "telefone": "", "diaVencimento": 10, "pago": false, "horarios": [{ "dia": 0, "hora": "07:00", "duracao": 60 }, { "dia": 1, "hora": "07:00", "duracao": 60 }, { "dia": 2, "hora": "07:00", "duracao": 60 }, { "dia": 3, "hora": "07:00", "duracao": 60 }, { "dia": 4, "hora": "07:00", "duracao": 60 }] },
+    { "id": 3, "nome": "Lorrayne", "valor": 650.0, "telefone": "", "diaVencimento": 10, "pago": false, "horarios": [{ "dia": 0, "hora": "08:00", "duracao": 60 }, { "dia": 2, "hora": "08:00", "duracao": 60 }, { "dia": 4, "hora": "08:00", "duracao": 60 }] },
+    { "id": 4, "nome": "Emanuele", "valor": 700.0, "telefone": "", "diaVencimento": 15, "pago": false, "horarios": [{ "dia": 0, "hora": "09:00", "duracao": 60 }, { "dia": 2, "hora": "09:00", "duracao": 60 }, { "dia": 4, "hora": "09:00", "duracao": 60 }] },
+    { "id": 5, "nome": "Gerciano", "valor": 700.0, "telefone": "", "diaVencimento": 15, "pago": false, "horarios": [{ "dia": 0, "hora": "13:00", "duracao": 60 }, { "dia": 2, "hora": "13:00", "duracao": 60 }, { "dia": 4, "hora": "13:00", "duracao": 60 }] },
+    { "id": 6, "nome": "Graça", "valor": 600.0, "telefone": "", "diaVencimento": 20, "pago": false, "horarios": [{ "dia": 0, "hora": "14:00", "duracao": 60 }, { "dia": 2, "hora": "14:00", "duracao": 60 }, { "dia": 4, "hora": "14:00", "duracao": 60 }] },
+    { "id": 7, "nome": "Sayoanara e Edilson", "valor": 1200.0, "telefone": "", "diaVencimento": 10, "pago": false, "horarios": [{ "dia": 0, "hora": "16:30", "duracao": 60 }, { "dia": 1, "hora": "16:30", "duracao": 60 }, { "dia": 2, "hora": "16:30", "duracao": 60 }, { "dia": 3, "hora": "17:30", "duracao": 60 }, { "dia": 4, "hora": "16:30", "duracao": 60 }] },
+    { "id": 8, "nome": "Draco", "valor": 550.0, "telefone": "", "diaVencimento": 25, "pago": false, "horarios": [{ "dia": 0, "hora": "18:00", "duracao": 60 }, { "dia": 4, "hora": "18:00", "duracao": 60 }] },
+    { "id": 9, "nome": "André e Sheyla", "valor": 500.0, "telefone": "", "diaVencimento": 5, "pago": false, "horarios": [{ "dia": 0, "hora": "19:30", "duracao": 60 }, { "dia": 2, "hora": "19:30", "duracao": 60 }, { "dia": 4, "hora": "19:30", "duracao": 60 }] }
+  ]
+};
+
+let dados = loadStorage();
+
+function loadStorage() {
+  try {
+    const raw = localStorage.getItem("agenda_personal_data_v4");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      parsed.cobranca = parsed.cobranca || JSON.parse(JSON.stringify(DEFAULT_DATA.cobranca));
+      parsed.clientes = (parsed.clientes || []).map(c => ({
+        diaVencimento: 10,
+        pago: false,
+        ...c
+      }));
+      return parsed;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveStorage() {
+  localStorage.setItem("agenda_personal_data_v4", JSON.stringify(dados));
+}
+
+function resetDefaultData() {
+  if (!confirm("Restaurar os dados originais de agenda_personal.json?")) return;
+  dados = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveStorage();
+  renderAll();
+  showToast("Dados originais restaurados!");
+}
+
+function paraMin(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+function paraHora(min) {
+  return String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0");
+}
+function dinheiro(v) {
+  return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+function getColor(id) {
+  return PALETTE[(id - 1) % PALETTE.length];
+}
+function sessoes(ignorarId = null) {
+  const out = [];
+  for (const c of dados.clientes) {
+    if (c.id === ignorarId) continue;
+    for (const h of c.horarios) {
+      const ini = paraMin(h.hora);
+      out.push({ dia: h.dia, ini, fim: ini + h.duracao, duracao: h.duracao, cliente: c });
+    }
+  }
+  return out;
+}
+
+// Calcula dias até o vencimento no mês atual
+function calcularStatusVencimento(cliente) {
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const ano = hoje.getFullYear();
+  const mes = hoje.getMonth();
+  const ultimoDiaMes = new Date(ano, mes + 1, 0).getDate();
+  const diaReal = Math.min(Number(cliente.diaVencimento) || 10, ultimoDiaMes);
+  const dataVenc = new Date(ano, mes, diaReal);
+  const diffDias = Math.round((dataVenc - hoje) / (1000 * 60 * 60 * 24));
+  const dataFormatada = `${String(diaReal).padStart(2, "0")}/${String(mes + 1).padStart(2, "0")}`;
+
+  let textoFaltam = "";
+  if (diffDias > 1) textoFaltam = `faltam ${diffDias} dias`;
+  else if (diffDias === 1) textoFaltam = "vence amanhã";
+  else if (diffDias === 0) textoFaltam = "vence hoje";
+  else if (diffDias === -1) textoFaltam = "venceu ontem";
+  else textoFaltam = `venceu há ${Math.abs(diffDias)} dias`;
+
+  return { diffDias, dataFormatada, textoFaltam, diaReal };
+}
+
+function montarMensagemCobranca(cliente) {
+  const cob = dados.cobranca;
+  const st = calcularStatusVencimento(cliente);
+  const tpl = cob.template || DEFAULT_TEMPLATE;
+  return tpl
+    .replace(/\{nome\}/g, cliente.nome)
+    .replace(/\{valor\}/g, dinheiro(cliente.valor))
+    .replace(/\{dia_venc\}/g, st.dataFormatada)
+    .replace(/\{dias_faltam\}/g, st.textoFaltam)
+    .replace(/\{pix\}/g, cob.pix || "não informada");
+}
+
+function limparTelefoneWA(tel) {
+  const digits = (tel || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("55") && digits.length >= 12) return digits;
+  return "55" + digits;
+}
+
+function livresDoDia(dia, minDuracao = 60) {
+  const cfg = dados.config;
+  const ini = paraMin(cfg.inicio), fim = paraMin(cfg.fim);
+  const ocupados = sessoes().filter(s => s.dia === dia).map(s => [s.ini, s.fim]).sort((a, b) => a[0] - b[0]);
+  const livres = [];
+  let cursor = ini;
+  for (const [i, f] of ocupados) {
+    if (i > cursor) livres.push([cursor, Math.min(i, fim)]);
+    cursor = Math.max(cursor, f);
+  }
+  if (cursor < fim) livres.push([cursor, fim]);
+  return livres.filter(([a, b]) => (b - a) >= Math.max(60, minDuracao));
+}
+
+// Renderizações
+function renderAll() {
+  renderKPIs();
+  updateFilterDropdown();
+  renderSchedule();
+  renderVacancies();
+  renderCobrancas();
+  renderClientsTable();
+  renderFinancials();
+  const cfg = dados.config;
+  document.getElementById("header-subtitle").textContent =
+    `Expediente: ${cfg.inicio} às ${cfg.fim} • Grade: ${cfg.passo} min • ${cfg.dias.map(d => DIAS[d]).join(", ")}`;
+}
+
+function renderKPIs() {
+  const totalReceita = dados.clientes.reduce((acc, c) => acc + c.valor, 0);
+  const recebidoMes = dados.clientes.filter(c => c.pago).reduce((acc, c) => acc + c.valor, 0);
+  const pendenteMes = totalReceita - recebidoMes;
+  const totalClientes = dados.clientes.length;
+  const allSess = sessoes();
+  const totalMin = allSess.reduce((acc, s) => acc + (s.fim - s.ini), 0);
+  const totalHoras = totalMin / 60;
+  const cfg = dados.config;
+  const capMin = cfg.dias.length * Math.max(0, paraMin(cfg.fim) - paraMin(cfg.inicio));
+  const ocupacao = capMin > 0 ? ((totalMin / capMin) * 100).toFixed(1) : 0;
+
+  document.getElementById("kpi-container").innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Receita Prevista (Mês)</div>
+      <div class="kpi-value kpi-accent">${dinheiro(totalReceita)}</div>
+      <div class="kpi-sub">Recebido: ${dinheiro(recebidoMes)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">A Receber no Mês</div>
+      <div class="kpi-value kpi-amber">${dinheiro(pendenteMes)}</div>
+      <div class="kpi-sub">${dados.clientes.filter(c => !c.pago).length} de ${totalClientes} planos pendentes</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Carga Semanal</div>
+      <div class="kpi-value">${totalHoras.toFixed(1)} h</div>
+      <div class="kpi-sub">${allSess.length} sessões na semana</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Taxa de Ocupação</div>
+      <div class="kpi-value">${ocupacao}%</div>
+      <div class="kpi-sub">${totalClientes} alunos/duplas ativos</div>
+    </div>
+  `;
+}
+
+function updateFilterDropdown() {
+  const sel = document.getElementById("filter-client");
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">Todos os clientes (${dados.clientes.length})</option>` +
+    [...dados.clientes].sort((a,b) => a.nome.localeCompare(b.nome))
+      .map(c => `<option value="${c.id}">${c.nome}</option>`).join("");
+  sel.value = cur;
+}
+
+function renderSchedule() {
+  const cfg = dados.config;
+  const ini = paraMin(cfg.inicio), fim = paraMin(cfg.fim), passo = cfg.passo;
+  const dias = cfg.dias;
+  const filterId = Number(document.getElementById("filter-client").value) || null;
+  const allSess = sessoes();
+
+  const janelasValidas = {};
+  for (const d of dias) {
+    janelasValidas[d] = livresDoDia(d, 60);
+  }
+
+  let html = `<thead><tr><th>Hora</th>` + dias.map(d => `<th>${DIAS_FULL[d]}</th>`).join("") + `</tr></thead><tbody>`;
+  const skipMap = {};
+
+  for (let t = ini; t < fim; t += passo) {
+    html += `<tr><td class="time-cell">${paraHora(t)}</td>`;
+    for (const d of dias) {
+      const key = `${d}_${t}`;
+      if (skipMap[key]) continue;
+
+      const s = allSess.find(x => x.dia === d && x.ini <= t && t < x.fim);
+      if (s) {
+        const span = Math.max(1, Math.ceil((s.fim - t) / passo));
+        for (let k = 1; k < span; k++) skipMap[`${d}_${t + k * passo}`] = true;
+        const col = getColor(s.cliente.id);
+        const dimmed = filterId && s.cliente.id !== filterId ? "opacity:0.2;" : "";
+        html += `<td rowspan="${span}" class="slot-busy" onclick="openClientModal(${s.cliente.id})"
+          style="background:${col.bg}; border-left: 3px solid ${col.border}; color:${col.text}; ${dimmed}">
+          <span class="client-title">${s.cliente.nome}</span>
+          <span class="client-meta">${paraHora(s.ini)} – ${paraHora(s.fim)} (${s.duracao}m)</span>
+        </td>`;
+      } else {
+        const emJanelaValida = janelasValidas[d].some(([a, b]) => a <= t && t < b);
+        if (emJanelaValida) {
+          html += `<td class="slot-free" onclick="quickBook(${d}, '${paraHora(t)}')">+ livre</td>`;
+        } else {
+          html += `<td class="slot-gap" title="Intervalo curto (30 min)">—</td>`;
+        }
+      }
+    }
+    html += `</tr>`;
+  }
+  html += `</tbody>`;
+  document.getElementById("schedule-table").innerHTML = html;
+}
+
+function renderVacancies() {
+  const dur = Math.max(60, Number(document.getElementById("search-duration").value));
+  let slotsHtml = "";
+
+  for (const d of dados.config.dias) {
+    const intervalos = livresDoDia(d, dur);
+    slotsHtml += `
+      <div class="free-day-row">
+        <strong style="font-size:13px;">${DIAS_FULL[d]} <span style="color:var(--text-muted); font-weight:400;">(${intervalos.length} ${intervalos.length === 1 ? "intervalo" : "intervalos"})</span></strong>
+        <div class="badge-wrap">
+          ${intervalos.length
+            ? intervalos.map(([a, b]) => `<span class="badge" onclick="quickBook(${d}, '${paraHora(a)}', ${dur})">${paraHora(a)} – ${paraHora(b)} (${((b-a)/60).toFixed(1)}h)</span>`).join("")
+            : `<span class="badge empty">Sem intervalos ≥ ${dur} min</span>`}
+        </div>
+      </div>`;
+  }
+  document.getElementById("vacancy-slots-list").innerHTML = slotsHtml;
+}
+
+// === ASSISTENTE DE COBRANÇA ===
+function renderCobrancas() {
+  const hoje = new Date();
+  document.getElementById("mes-referencia-label").textContent = `${MESES[hoje.getMonth()]}/${hoje.getFullYear()}`;
+
+  const cob = dados.cobranca;
+  document.getElementById("cob-dias-antes").value = String(cob.diasAntes || 3);
+  document.getElementById("cob-pix").value = cob.pix || "";
+  document.getElementById("cob-template").value = cob.template || DEFAULT_TEMPLATE;
+
+  const diasAntes = Number(cob.diasAntes || 3);
+  const filtro = document.getElementById("filtro-status-cobranca").value;
+
+  const enriquecidos = dados.clientes.map(c => {
+    const st = calcularStatusVencimento(c);
+    const emAlerta = !c.pago && st.diffDias <= diasAntes;
+    return { cliente: c, st, emAlerta };
+  }).sort((a, b) => a.st.diffDias - b.st.diffDias);
+
+  const qtdAlerta = enriquecidos.filter(x => x.emAlerta).length;
+  document.getElementById("badge-pendentes").textContent = qtdAlerta;
+
+  const filtrados = enriquecidos.filter(x => {
+    if (filtro === "alerta") return x.emAlerta;
+    if (filtro === "pendentes") return !x.cliente.pago;
+    if (filtro === "pagos") return x.cliente.pago;
+    return true;
+  });
+
+  const container = document.getElementById("cobrancas-list");
+  if (!filtrados.length) {
+    container.innerHTML = `<p style="color:var(--text-muted); font-size:13px; padding:12px 0;">Nenhum aluno neste filtro no momento.</p>`;
+  } else {
+    container.innerHTML = filtrados.map(({ cliente: c, st }) => {
+      let pillHtml = "";
+      if (c.pago) {
+        pillHtml = `<span class="pill paid">✓ Pago no mês</span>`;
+      } else if (st.diffDias < 0) {
+        pillHtml = `<span class="pill overdue">Vencido (${st.textoFaltam})</span>`;
+      } else if (st.diffDias <= diasAntes) {
+        pillHtml = `<span class="pill soon">Lembrar agora (${st.textoFaltam})</span>`;
+      } else {
+        pillHtml = `<span class="pill upcoming">Vence dia ${st.dataFormatada} (${st.textoFaltam})</span>`;
+      }
+
+      const msg = montarMensagemCobranca(c);
+      const waNum = limparTelefoneWA(c.telefone);
+      const waLink = waNum
+        ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+      return `
+        <div class="reminder-item">
+          <div class="reminder-top">
+            <div>
+              <strong style="font-size:14px;">${c.nome}</strong>
+              <span style="color:var(--accent); font-weight:700; margin-left:8px;">${dinheiro(c.valor)}</span>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                Vencimento: dia ${st.dataFormatada} • WhatsApp: ${c.telefone || "<em>não cadastrado</em>"}
+              </div>
+            </div>
+            <div>${pillHtml}</div>
+          </div>
+          <div class="reminder-msg">${msg}</div>
+          <div class="reminder-actions">
+            <button class="sm" onclick="copyText(${c.id})">Copiar Texto</button>
+            <a class="btn sm whatsapp" href="${waLink}" target="_blank" rel="noopener">
+              Enviar no WhatsApp
+            </a>
+            <button class="sm ${c.pago ? "" : "primary"}" onclick="togglePago(${c.id})">
+              ${c.pago ? "Desfazer Pago" : "✓ Marcar como Pago"}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  renderAutomationPreview();
+}
+
+function saveCobrancaConfig() {
+  dados.cobranca = {
+    diasAntes: Number(document.getElementById("cob-dias-antes").value) || 3,
+    pix: document.getElementById("cob-pix").value,
+    template: document.getElementById("cob-template").value
+  };
+  saveStorage();
+  renderCobrancas();
+}
+
+function togglePago(id) {
+  const c = dados.clientes.find(x => x.id === id);
+  if (!c) return;
+  c.pago = !c.pago;
+  saveStorage();
+  renderAll();
+  showToast(c.pago ? `Pagamento de ${c.nome} confirmado!` : `${c.nome} marcado como pendente.`);
+}
+
+function resetarPagamentosMes() {
+  if (!confirm("Desmarcar 'Pago' de todos os alunos para iniciar o controle de um novo mês?")) return;
+  dados.clientes.forEach(c => { c.pago = false; });
+  saveStorage();
+  renderAll();
+  showToast("Todos os alunos foram marcados como pendentes para o novo mês!");
+}
+
+function copyText(id) {
+  const c = dados.clientes.find(x => x.id === id);
+  if (!c) return;
+  navigator.clipboard.writeText(montarMensagemCobranca(c));
+  showToast(`Mensagem de ${c.nome} copiada!`);
+}
+
+function getPythonAutomationCode() {
+  const diasAntes = dados.cobranca.diasAntes || 3;
+  const pix = (dados.cobranca.pix || "seuemail@pix.com.br").replace(/"/g, '\"');
+  return `import calendar, datetime, json, requests
+
+# Configure suas credenciais da WhatsApp Cloud API (Meta)
+TOKEN_META = "SEU_TOKEN_AQUI"
+PHONE_NUMBER_ID = "SEU_PHONE_NUMBER_ID_AQUI"
+CHAVE_PIX = "${pix}"
+DIAS_ANTES = ${diasAntes}
+
+def enviar_whatsapp(telefone: str, mensagem: str):
+    digits = "".join(filter(str.isdigit, telefone))
+    if not digits:
+        return
+    if not digits.startswith("55"):
+        digits = "55" + digits
+    url = f"https://graph.facebook.com/v21.0/{PHONE_NUMBER_ID}/messages"
+    headers = {"Authorization": f"Bearer {TOKEN_META}", "Content-Type": "application/json"}
+    payload = {"messaging_product": "whatsapp", "to": digits, "type": "text", "text": {"body": mensagem}}
+    requests.post(url, json=payload, headers=headers, timeout=15)
+
+with open("agenda_personal.json", "r", encoding="utf-8") as f:
+    dados = json.load(f)
+
+hoje = datetime.date.today()
+ultimo_dia = calendar.monthrange(hoje.year, hoje.month)[1]
+
+for c in dados["clientes"]:
+    if c.get("pago"):
+        continue
+    dia_venc = min(int(c.get("diaVencimento", 10)), ultimo_dia)
+    venc = hoje.replace(day=dia_venc)
+    faltam = (venc - hoje).days
+
+    if faltam in (DIAS_ANTES, 0):
+        status = f"faltam {faltam} dias" if faltam > 0 else "vence hoje"
+        msg = (
+            f"Olá, {c['nome']}! Passando para lembrar que a sua mensalidade "
+            f"(R$ {c['valor']:.2f}) vence dia {venc.strftime('%d/%m')} ({status}). "
+            f"Chave Pix: {CHAVE_PIX}"
+        )
+        enviar_whatsapp(c.get("telefone", ""), msg)`;
+}
+
+function renderAutomationPreview() {
+  document.getElementById("automation-code-preview").textContent = getPythonAutomationCode();
+}
+
+function copyAutomationScript() {
+  navigator.clipboard.writeText(getPythonAutomationCode());
+  showToast("Script Python de automação copiado!");
+}
+
+function renderClientsTable() {
+  const q = document.getElementById("search-client-input").value.toLowerCase();
+  const list = [...dados.clientes]
+    .filter(c => c.nome.toLowerCase().includes(q))
+    .sort((a, b) => a.nome.localeCompare(b.nome));
+
+  document.getElementById("clients-tbody").innerHTML = list.map(c => {
+    const hs = [...c.horarios].sort((a,b) => a.dia - b.dia || a.hora.localeCompare(b.hora))
+      .map(h => `${DIAS[h.dia]} ${h.hora}`).join(", ");
+    const st = calcularStatusVencimento(c);
+    const pill = c.pago
+      ? `<span class="pill paid" style="cursor:pointer;" onclick="togglePago(${c.id})">Pago</span>`
+      : `<span class="pill ${st.diffDias <= (dados.cobranca.diasAntes || 3) ? "soon" : "upcoming"}" style="cursor:pointer;" onclick="togglePago(${c.id})">Pendente</span>`;
+    return `<tr>
+      <td style="color:var(--text-muted);">#${c.id}</td>
+      <td><strong>${c.nome}</strong></td>
+      <td style="color:var(--text-muted);">${c.telefone || "—"}</td>
+      <td style="color:var(--text-muted);">${hs || "—"}</td>
+      <td style="color:var(--accent); font-weight:700;">${dinheiro(c.valor)}</td>
+      <td>Todo dia ${String(c.diaVencimento || 10).padStart(2, "0")}</td>
+      <td>${pill}</td>
+      <td>
+        <button class="sm" onclick="openClientModal(${c.id})">Editar</button>
+        <button class="sm danger" onclick="deleteClient(${c.id})">Remover</button>
+      </td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">Nenhum cliente encontrado.</td></tr>`;
+}
+
+function renderFinancials() {
+  const total = dados.clientes.reduce((acc, c) => acc + c.valor, 0) || 1;
+  const sorted = [...dados.clientes].sort((a, b) => b.valor - a.valor);
+  document.getElementById("finance-bars").innerHTML = sorted.map(c => {
+    const pct = ((c.valor / total) * 100).toFixed(1);
+    return `
+      <div class="bar-row">
+        <div class="bar-header">
+          <span><strong>${c.nome}</strong> <span style="color:var(--text-muted);">(${c.horarios.length}x/sem • dia ${c.diaVencimento || 10})</span></span>
+          <span>${dinheiro(c.valor)} (${pct}%)</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      </div>`;
+  }).join("");
+
+  const allSess = sessoes();
+  const cfg = dados.config;
+  const capDia = Math.max(1, paraMin(cfg.fim) - paraMin(cfg.inicio));
+  document.getElementById("day-stats").innerHTML = cfg.dias.map(d => {
+    const ds = allSess.filter(s => s.dia === d);
+    const min = ds.reduce((acc, s) => acc + (s.fim - s.ini), 0);
+    const pct = ((min / capDia) * 100).toFixed(0);
+    return `
+      <div class="bar-row">
+        <div class="bar-header">
+          <span><strong>${DIAS_FULL[d]}</strong> <span style="color:var(--text-muted);">(${ds.length} sessões • ${(min/60).toFixed(1)}h)</span></span>
+          <span>${pct}% ocupado</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:var(--blue);"></div></div>
+      </div>`;
+  }).join("");
+}
+
+// Modais & CRUD
+function switchTab(btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(btn.dataset.tab).classList.add("active");
+}
+
+function quickBook(dia, hora, duracao = 60) {
+  openClientModal(null, { dia, hora, duracao });
+}
+
+function openClientModal(id = null, presetSession = null) {
+  const err = document.getElementById("client-error");
+  err.style.display = "none";
+  const container = document.getElementById("sessions-container");
+  container.innerHTML = "";
+
+  if (id) {
+    const c = dados.clientes.find(x => x.id === id);
+    document.getElementById("modal-client-title").textContent = `Editar: ${c.nome}`;
+    document.getElementById("edit-client-id").value = c.id;
+    document.getElementById("field-nome").value = c.nome;
+    document.getElementById("field-valor").value = c.valor;
+    document.getElementById("field-vencimento").value = c.diaVencimento || 10;
+    document.getElementById("field-pago").value = String(Boolean(c.pago));
+    document.getElementById("field-telefone").value = c.telefone || "";
+    c.horarios.forEach(h => addSessionRow(h.dia, h.hora, h.duracao));
+  } else {
+    document.getElementById("modal-client-title").textContent = "Novo Cliente";
+    document.getElementById("edit-client-id").value = "";
+    document.getElementById("field-nome").value = "";
+    document.getElementById("field-valor").value = "";
+    document.getElementById("field-vencimento").value = "10";
+    document.getElementById("field-pago").value = "false";
+    document.getElementById("field-telefone").value = "";
+    if (presetSession) {
+      addSessionRow(presetSession.dia, presetSession.hora, presetSession.duracao);
+    } else {
+      addSessionRow(0, "08:00", 60);
+    }
+  }
+  document.getElementById("client-modal").classList.add("open");
+}
+
+function addSessionRow(dia = 0, hora = "08:00", duracao = 60) {
+  const div = document.createElement("div");
+  div.className = "session-item";
+  div.innerHTML = `
+    <select class="s-dia">${DIAS_FULL.map((n, idx) => `<option value="${idx}" ${idx === dia ? "selected" : ""}>${n}</option>`).join("")}</select>
+    <input type="time" class="s-hora" value="${hora}">
+    <input type="number" class="s-dur" value="${duracao}" min="15" step="15" title="Duração (min)">
+    <button type="button" class="sm danger" onclick="this.parentElement.remove()">✕</button>
+  `;
+  document.getElementById("sessions-container").appendChild(div);
+}
+
+function saveClient() {
+  const err = document.getElementById("client-error");
+  err.style.display = "none";
+
+  const editId = Number(document.getElementById("edit-client-id").value) || null;
+  const nome = document.getElementById("field-nome").value.trim();
+  const valor = parseFloat(document.getElementById("field-valor").value);
+  const diaVencimento = Math.min(31, Math.max(1, Number(document.getElementById("field-vencimento").value) || 10));
+  const pago = document.getElementById("field-pago").value === "true";
+  const telefone = document.getElementById("field-telefone").value.trim();
+
+  if (!nome || isNaN(valor) || valor < 0) {
+    err.textContent = "Preencha o nome e um valor mensal válido.";
+    err.style.display = "block";
+    return;
+  }
+
+  const rows = document.querySelectorAll("#sessions-container .session-item");
+  const horarios = [];
+  for (const r of rows) {
+    const dia = Number(r.querySelector(".s-dia").value);
+    const hora = r.querySelector(".s-hora").value;
+    const duracao = Number(r.querySelector(".s-dur").value);
+    if (!hora || duracao <= 0) continue;
+
+    const ini = paraMin(hora), fim = ini + duracao;
+    const conflitoOutro = sessoes(editId).find(s => s.dia === dia && s.ini < fim && ini < s.fim);
+    if (conflitoOutro) {
+      err.textContent = `Conflito: ${DIAS[dia]} ${hora} sobrepõe o horário de ${conflitoOutro.cliente.nome}.`;
+      err.style.display = "block";
+      return;
+    }
+    const conflitoInterno = horarios.find(h => h.dia === dia && paraMin(h.hora) < fim && ini < paraMin(h.hora) + h.duracao);
+    if (conflitoInterno) {
+      err.textContent = `Conflito interno: dois horários sobrepostos em ${DIAS[dia]}.`;
+      err.style.display = "block";
+      return;
+    }
+    horarios.push({ dia, hora, duracao });
+  }
+
+  if (!horarios.length) {
+    err.textContent = "Adicione pelo menos um horário semanal.";
+    err.style.display = "block";
+    return;
+  }
+
+  if (editId) {
+    const idx = dados.clientes.findIndex(c => c.id === editId);
+    dados.clientes[idx] = { id: editId, nome, valor, diaVencimento, pago, telefone, horarios };
+    showToast("Cliente atualizado!");
+  } else {
+    const nextId = dados.clientes.reduce((m, c) => Math.max(m, c.id), 0) + 1;
+    dados.clientes.push({ id: nextId, nome, valor, diaVencimento, pago, telefone, horarios });
+    showToast("Cliente cadastrado!");
+  }
+
+  saveStorage();
+  closeModal("client-modal");
+  renderAll();
+}
+
+function deleteClient(id) {
+  const c = dados.clientes.find(x => x.id === id);
+  if (!c || !confirm(`Remover ${c.nome}? Os horários ficarão livres.`)) return;
+  dados.clientes = dados.clientes.filter(x => x.id !== id);
+  saveStorage();
+  renderAll();
+  showToast("Cliente removido.");
+}
+
+function openConfigModal() {
+  const cfg = dados.config;
+  document.getElementById("cfg-inicio").value = cfg.inicio;
+  document.getElementById("cfg-fim").value = cfg.fim;
+  document.getElementById("cfg-passo").value = cfg.passo;
+  document.getElementById("cfg-dias-checks").innerHTML = DIAS_FULL.map((nome, idx) => `
+    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:var(--text);">
+      <input type="checkbox" value="${idx}" ${cfg.dias.includes(idx) ? "checked" : ""} style="width:auto;"> ${nome}
+    </label>
+  `).join("");
+  document.getElementById("config-modal").classList.add("open");
+}
+
+function saveConfig() {
+  const inicio = document.getElementById("cfg-inicio").value;
+  const fim = document.getElementById("cfg-fim").value;
+  const passo = Number(document.getElementById("cfg-passo").value);
+  const dias = [...document.querySelectorAll("#cfg-dias-checks input:checked")].map(el => Number(el.value));
+
+  if (!inicio || !fim || paraMin(fim) <= paraMin(inicio) || !dias.length) {
+    alert("Verifique os horários de início/fim e selecione ao menos um dia.");
+    return;
+  }
+  dados.config = { inicio, fim, passo, dias };
+  saveStorage();
+  closeModal("config-modal");
+  renderAll();
+  showToast("Configurações salvas!");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "agenda_personal.json";
+  a.click();
+  showToast("Arquivo agenda_personal.json exportado!");
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.config || !Array.isArray(parsed.clientes)) throw new Error();
+      parsed.cobranca = parsed.cobranca || JSON.parse(JSON.stringify(DEFAULT_DATA.cobranca));
+      parsed.clientes = parsed.clientes.map(c => ({ diaVencimento: 10, pago: false, ...c }));
+      dados = parsed;
+      saveStorage();
+      renderAll();
+      showToast("Dados importados com sucesso!");
+    } catch {
+      alert("Arquivo JSON inválido. Certifique-se de usar o formato de agenda_personal.json.");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+renderAll();
+</script>
+</body>
+</html>
