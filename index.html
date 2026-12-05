@@ -377,6 +377,10 @@
     transform: translateY(100px); opacity: 0; transition: all 0.25s ease;
   }
   .toast.show { transform: translateY(0); opacity: 1; }
+  .sync { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; align-self: center; }
+  .sync.ok { color: #22c55e; border-color: rgba(34,197,94,.4); }
+  .sync.err { color: #f59e0b; border-color: rgba(245,158,11,.5); }
+  .sync.syncing { color: #93c5fd; }
 </style>
 </head>
 <body>
@@ -390,6 +394,7 @@
     </div>
   </div>
   <div class="header-actions">
+    <span id="sync-status" class="sync" style="cursor:pointer" onclick="if(_detalheErro) alert(_detalheErro); else buscarNuvem();" title="Clique para ver detalhes / tentar de novo">◌ Conectando…</span>
     <button class="primary" onclick="openClientModal()">+ Novo Cliente</button>
     <button onclick="document.getElementById('import-file').click()">Importar JSON</button>
     <button onclick="exportJSON()">Exportar JSON</button>
@@ -677,7 +682,13 @@ const DEFAULT_DATA = {
   ]
 };
 
-let dados = loadStorage(); https://gestao-de-personal-trainer-default-rtdb.firebaseio.com
+// ===== Sincronização (Firebase Realtime Database via REST) =====
+const FIREBASE_URL = "https://gestao-de-personal-trainer-default-rtdb.firebaseio.com";
+const FIREBASE_PATH = "agenda_personal"; // nó do banco onde ficam os dados
+const DB_URL = `${FIREBASE_URL}/${FIREBASE_PATH}.json`;
+
+let veioDoPadrao = false;   // true se este aparelho ainda não tem dados próprios
+let dados = loadStorage();
 
 
 function loadStorage() {
@@ -694,11 +705,150 @@ function loadStorage() {
       return parsed;
     }
   } catch (e) {}
+  veioDoPadrao = true;
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 
+// Firebase não guarda arrays vazios e transforma arrays em objetos: normaliza ao receber
+function normalizarDados(d) {
+  const arr = v => Array.isArray(v) ? v.filter(x => x != null) : (v && typeof v === "object" ? Object.values(v) : []);
+  const out = JSON.parse(JSON.stringify(d || {}));
+  out.config = out.config || JSON.parse(JSON.stringify(DEFAULT_DATA.config));
+  out.config.dias = arr(out.config.dias).map(Number);
+  out.cobranca = out.cobranca || JSON.parse(JSON.stringify(DEFAULT_DATA.cobranca));
+  out.clientes = arr(out.clientes).map(c => ({
+    diaVencimento: 10,
+    pago: false,
+    telefone: "",
+    ...c,
+    horarios: arr(c.horarios)
+  }));
+  return out;
+}
+
 function saveStorage() {
+  dados.atualizadoEm = Date.now();
+  veioDoPadrao = false;
   localStorage.setItem("agenda_personal_data_v4", JSON.stringify(dados));
+  agendarEnvioNuvem();
+}
+
+// ----- Envio para a nuvem (com pequeno atraso para juntar digitação rápida) -----
+let _timerEnvio = null;
+function agendarEnvioNuvem() {
+  clearTimeout(_timerEnvio);
+  setSyncStatus("syncing", "Salvando…");
+  _timerEnvio = setTimeout(enviarNuvem, 500);
+}
+
+async function enviarNuvem() {
+  try {
+    const r = await fetch(DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dados)
+    });
+    if (!r.ok) throw new Error(r.status);
+    _ultimoJsonNuvem = JSON.stringify(normalizarDados(dados));
+    setSyncStatus("ok", "Sincronizado");
+  } catch (e) {
+    tratarErroNuvem(e, "Falha ao salvar na nuvem");
+  }
+}
+
+// ----- Recebimento da nuvem -----
+let _ultimoJsonNuvem = "";
+let _primeiraSync = true;
+
+async function buscarNuvem() {
+  try {
+    const r = await fetch(DB_URL, { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const remoto = await r.json();
+
+    if (remoto === null) {
+      // Banco vazio: só envia se este aparelho tem dados reais
+      if (!veioDoPadrao) await enviarNuvem();
+      else setSyncStatus("ok", "Aguardando 1º envio");
+      _primeiraSync = false;
+      return;
+    }
+
+    const remotoNorm = normalizarDados(remoto);
+    const jsonRemoto = JSON.stringify(remotoNorm);
+    const tRemoto = Number(remoto.atualizadoEm) || 0;
+    const tLocal = Number(dados.atualizadoEm) || 0;
+
+    if (jsonRemoto === JSON.stringify(normalizarDados(dados))) {
+      _ultimoJsonNuvem = jsonRemoto;
+      setSyncStatus("ok", "Sincronizado");
+    } else if (tRemoto > tLocal || veioDoPadrao) {
+      // A nuvem é mais nova: aplica aqui (sem reescrever na nuvem)
+      const ativo = document.activeElement;
+      if (!_primeiraSync && ativo && /^(INPUT|TEXTAREA|SELECT)$/.test(ativo.tagName)) return; // não atrapalha quem está digitando
+      dados = remotoNorm;
+      veioDoPadrao = false;
+      _ultimoJsonNuvem = jsonRemoto;
+      localStorage.setItem("agenda_personal_data_v4", JSON.stringify(dados));
+      renderAll();
+      setSyncStatus("ok", "Sincronizado");
+    } else {
+      // Este aparelho tem alterações mais novas (ex.: feitas offline)
+      await enviarNuvem();
+    }
+    _primeiraSync = false;
+  } catch (e) {
+    tratarErroNuvem(e, "Sem conexão com a nuvem");
+  }
+}
+
+let _detalheErro = "";
+function tratarErroNuvem(e, padrao) {
+  const m = String(e && e.message || e);
+  let texto = padrao, dica = "";
+  if (m === "401" || m === "403") {
+    texto = "Sem permissão no Firebase (veja as Regras)";
+    dica = "As Regras do Realtime Database estão bloqueando. Publique regras com .read e .write = true no nó agenda_personal.";
+  } else if (m === "404") {
+    texto = "Banco não encontrado (erro 404)";
+    dica = "O endereço do banco está incorreto ou o Realtime Database não foi criado. Copie o endereço exato na aba Dados do Realtime Database.";
+  } else if (m === "423") {
+    texto = "Banco desativado (erro 423)";
+    dica = "O Realtime Database está desativado/suspenso no console do Firebase.";
+  } else if (/^\d+$/.test(m)) {
+    texto = padrao + " (erro " + m + ")";
+    dica = "O Firebase respondeu com o código HTTP " + m + ".";
+  } else {
+    texto = padrao + " (rede/bloqueio)";
+    dica = "O navegador não conseguiu falar com o Firebase. Causas comuns: endereço do banco errado (bancos fora dos EUA usam .firebasedatabase.app), sem internet, bloqueador de anúncios/VPN/modo de privacidade, ou rede que bloqueia o Firebase. Mensagem técnica: " + m;
+  }
+  _detalheErro = dica + "\n\nEndereço usado:\n" + DB_URL;
+  setSyncStatus("err", texto);
+}
+
+function setSyncStatus(tipo, texto) {
+  const el = document.getElementById("sync-status");
+  if (!el) return;
+  el.className = "sync " + tipo;
+  el.textContent = (tipo === "ok" ? "● " : tipo === "err" ? "▲ " : "◌ ") + texto;
+}
+
+function iniciarSincronizacao() {
+  buscarNuvem();
+
+  // Tempo real: o Firebase avisa quando algo muda; ao receber o aviso, busca os dados completos
+  try {
+    const es = new EventSource(DB_URL);
+    const aoMudar = () => { if (!_primeiraSync) buscarNuvem(); };
+    es.addEventListener("put", aoMudar);
+    es.addEventListener("patch", aoMudar);
+  } catch (e) {}
+
+  // Plano B (iPhone/iPad pausam conexões em segundo plano): checa ao voltar para o app e a cada 20s
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) buscarNuvem(); });
+  window.addEventListener("focus", buscarNuvem);
+  window.addEventListener("online", buscarNuvem);
+  setInterval(() => { if (!document.hidden) buscarNuvem(); }, 20000);
 }
 
 function resetDefaultData() {
@@ -1346,6 +1496,7 @@ function showToast(msg) {
 }
 
 renderAll();
+iniciarSincronizacao();
 </script>
 </body>
 </html>
