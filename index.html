@@ -677,60 +677,8 @@ const DEFAULT_DATA = {
   ]
 };
 
-const FIREBASE_DB_URL = ""; // Ex: "https://console.firebase.google.com/project/gestao-de-personal-trainer/database/gestao-de-personal-trainer-default-rtdb/data/~2F
-let dados = loadStorage();
-let syncTimer = null;
+let dados = loadStorage(); https://gestao-de-personal-trainer-default-rtdb.firebaseio.com
 
-function getFirebaseAgendaUrl() {
-  const base = (FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
-  if (!base) return "";
-  return `${base}/agenda_personal.json`;
-}
-
-async function pullFromFirebase(showMessage = false) {
-  const url = getFirebaseAgendaUrl();
-  if (!url) return;
-  try {
-    const resp = await fetch(url, { cache: "no-store" });
-    if (!resp.ok) return;
-    const remote = await resp.json();
-    if (remote && remote.config && Array.isArray(remote.clientes)) {
-      const remoteStr = JSON.stringify(remote);
-      const localStr = JSON.stringify(dados);
-      if (remoteStr !== localStr) {
-        remote.cobranca = remote.cobranca || JSON.parse(JSON.stringify(DEFAULT_DATA.cobranca));
-        remote.clientes = remote.clientes.map(c => ({ diaVencimento: 10, pago: false, ...c }));
-        dados = remote;
-        localStorage.setItem("agenda_personal_data_v4", JSON.stringify(dados));
-        renderAll();
-startCloudSync();
-        if (showMessage) showToast("Dados sincronizados da nuvem!");
-      }
-    } else if (remote === null) {
-      await pushToFirebase();
-    }
-  } catch (e) {}
-}
-
-async function pushToFirebase() {
-  const url = getFirebaseAgendaUrl();
-  if (!url) return;
-  try {
-    await fetch(url, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(dados)
-    });
-  } catch (e) {}
-}
-
-function startCloudSync() {
-  if (!getFirebaseAgendaUrl()) return;
-  pullFromFirebase(true);
-  if (syncTimer) clearInterval(syncTimer);
-  syncTimer = setInterval(() => pullFromFirebase(false), 8000);
-  window.addEventListener("focus", () => pullFromFirebase(false));
-}
 
 function loadStorage() {
   try {
@@ -751,7 +699,6 @@ function loadStorage() {
 
 function saveStorage() {
   localStorage.setItem("agenda_personal_data_v4", JSON.stringify(dados));
-  pushToFirebase();
 }
 
 function resetDefaultData() {
