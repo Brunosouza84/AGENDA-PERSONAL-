@@ -387,14 +387,15 @@
 
 <header>
   <div class="brand">
-    <div class="brand-icon">BS</div>
+    <div class="brand-icon">PT</div>
     <div>
-      <h1>Gestão Bruno Souza Personal Trainer</h1>
+      <h1>Agenda & Cobrança — Personal Trainer</h1>
       <p id="header-subtitle">Painel de Gestão de Horários, Faturamento e Lembretes WhatsApp</p>
     </div>
   </div>
   <div class="header-actions">
     <span id="sync-status" class="sync" style="cursor:pointer" onclick="if(_detalheErro) alert(_detalheErro); else buscarNuvem();" title="Clique para ver detalhes / tentar de novo">◌ Conectando…</span>
+    <button id="btn-olho" onclick="toggleOcultar()" title="Ocultar/mostrar todos os valores em R$" style="display:inline-flex;align-items:center;gap:6px;"></button>
     <button class="primary" onclick="openClientModal()">+ Novo Cliente</button>
     <button onclick="document.getElementById('import-file').click()">Importar JSON</button>
     <button onclick="exportJSON()">Exportar JSON</button>
@@ -417,6 +418,7 @@
     </button>
     <button class="tab-btn" data-tab="tab-clientes" onclick="switchTab(this)">Clientes & Planos</button>
     <button class="tab-btn" data-tab="tab-financeiro" onclick="switchTab(this)">Análise Financeira</button>
+    <button class="tab-btn" data-tab="tab-mensal" onclick="switchTab(this)">Faturamento Mensal</button>
   </nav>
 
   <!-- TAB 1: QUADRO SEMANAL -->
@@ -556,6 +558,11 @@
       </div>
     </div>
   </section>
+
+  <!-- TAB: FATURAMENTO MENSAL -->
+  <section id="tab-mensal" class="tab-panel">
+    <div id="mensal-container"></div>
+  </section>
 </main>
 
 <!-- MODAL CLIENTE -->
@@ -688,7 +695,7 @@ const FIREBASE_PATH = "agenda_personal"; // nó do banco onde ficam os dados
 const DB_URL = `${FIREBASE_URL}/${FIREBASE_PATH}.json`;
 
 let veioDoPadrao = false;   // true se este aparelho ainda não tem dados próprios
-let dados = loadStorage();
+let dados = normalizarDados(loadStorage());
 
 
 function loadStorage() {
@@ -723,6 +730,18 @@ function normalizarDados(d) {
     ...c,
     horarios: arr(c.horarios)
   }));
+  out.pagamentos = out.pagamentos || {};
+  // Migração única: quem já estava marcado como "pago" entra no histórico do mês atual
+  if (!out.versaoPag) {
+    const mes = mesChave();
+    out.clientes.forEach(c => {
+      if (c.pago) {
+        out.pagamentos[mes] = out.pagamentos[mes] || {};
+        out.pagamentos[mes]["c" + c.id] = { nome: c.nome, valor: c.valor, pagoEm: hojeISO() };
+      }
+    });
+    out.versaoPag = 1;
+  }
   return out;
 }
 
@@ -851,9 +870,33 @@ function iniciarSincronizacao() {
   setInterval(() => { if (!document.hidden) buscarNuvem(); }, 20000);
 }
 
+// ===== Histórico de pagamentos por mês =====
+// dados.pagamentos = { "2026-12": { "c1": { nome, valor, pagoEm }, ... }, ... }
+// (chaves "c1","c2"… porque o Firebase transformaria chaves 1,2,3 em lista)
+function mesChave(d = new Date()) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function hojeISO() { const d = new Date(); return mesChave(d) + "-" + String(d.getDate()).padStart(2, "0"); }
+function nomeMes(chave) { const [a, m] = chave.split("-"); return MESES[Number(m) - 1] + " de " + a; }
+function pagMes(chave) { return (dados.pagamentos && dados.pagamentos[chave]) || {}; }
+function totalMes(chave) { return Object.values(pagMes(chave)).reduce((a, p) => a + (Number(p.valor) || 0), 0); }
+
+function registrarPagamento(c, mes, pago) {
+  dados.pagamentos = dados.pagamentos || {};
+  dados.versaoPag = 1;
+  if (pago) {
+    dados.pagamentos[mes] = dados.pagamentos[mes] || {};
+    dados.pagamentos[mes]["c" + c.id] = { nome: c.nome, valor: c.valor, pagoEm: mes === mesChave() ? hojeISO() : "" };
+  } else if (dados.pagamentos[mes]) {
+    delete dados.pagamentos[mes]["c" + c.id];
+    if (!Object.keys(dados.pagamentos[mes]).length) delete dados.pagamentos[mes];
+  }
+}
+
 function resetDefaultData() {
   if (!confirm("Restaurar os dados originais de agenda_personal.json?")) return;
+  const historico = dados.pagamentos || {};   // o histórico financeiro é preservado
   dados = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  dados.pagamentos = historico;
+  dados.versaoPag = 1;
   saveStorage();
   renderAll();
   showToast("Dados originais restaurados!");
@@ -866,8 +909,28 @@ function paraMin(hhmm) {
 function paraHora(min) {
   return String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0");
 }
+// ----- Ocultar valores (como nos apps de banco) — preferência guardada só neste aparelho -----
+let ocultarValores = false;
+try { ocultarValores = localStorage.getItem("agenda_ocultar_valores") === "1"; } catch (e) {}
+
+function dinheiroReal(v) {
+  return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
 function dinheiro(v) {
-  return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  return ocultarValores ? "R$ ••••••" : dinheiroReal(v);
+}
+const ICONE_OLHO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICONE_OLHO_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function atualizarBotaoOlho() {
+  const b = document.getElementById("btn-olho");
+  if (!b) return;
+  b.innerHTML = (ocultarValores ? ICONE_OLHO_OFF : ICONE_OLHO) + " <span>" + (ocultarValores ? "Mostrar valores" : "Ocultar valores") + "</span>";
+}
+function toggleOcultar() {
+  ocultarValores = !ocultarValores;
+  try { localStorage.setItem("agenda_ocultar_valores", ocultarValores ? "1" : "0"); } catch (e) {}
+  atualizarBotaoOlho();
+  renderAll();
 }
 function getColor(id) {
   return PALETTE[(id - 1) % PALETTE.length];
@@ -906,13 +969,13 @@ function calcularStatusVencimento(cliente) {
   return { diffDias, dataFormatada, textoFaltam, diaReal };
 }
 
-function montarMensagemCobranca(cliente) {
+function montarMensagemCobranca(cliente, mascarar = false) {
   const cob = dados.cobranca;
   const st = calcularStatusVencimento(cliente);
   const tpl = cob.template || DEFAULT_TEMPLATE;
   return tpl
     .replace(/\{nome\}/g, cliente.nome)
-    .replace(/\{valor\}/g, dinheiro(cliente.valor))
+    .replace(/\{valor\}/g, mascarar ? dinheiro(cliente.valor) : dinheiroReal(cliente.valor))
     .replace(/\{dia_venc\}/g, st.dataFormatada)
     .replace(/\{dias_faltam\}/g, st.textoFaltam)
     .replace(/\{pix\}/g, cob.pix || "não informada");
@@ -948,6 +1011,8 @@ function renderAll() {
   renderCobrancas();
   renderClientsTable();
   renderFinancials();
+  renderMensal();
+  atualizarBotaoOlho();
   const cfg = dados.config;
   document.getElementById("header-subtitle").textContent =
     `Expediente: ${cfg.inicio} às ${cfg.fim} • Grade: ${cfg.passo} min • ${cfg.dias.map(d => DIAS[d]).join(", ")}`;
@@ -1127,7 +1192,7 @@ function renderCobrancas() {
             </div>
             <div>${pillHtml}</div>
           </div>
-          <div class="reminder-msg">${msg}</div>
+          <div class="reminder-msg">${montarMensagemCobranca(c, true)}</div>
           <div class="reminder-actions">
             <button class="sm" onclick="copyText(${c.id})">Copiar Texto</button>
             <a class="btn sm whatsapp" href="${waLink}" target="_blank" rel="noopener">
@@ -1159,6 +1224,7 @@ function togglePago(id) {
   const c = dados.clientes.find(x => x.id === id);
   if (!c) return;
   c.pago = !c.pago;
+  registrarPagamento(c, mesChave(), c.pago);
   saveStorage();
   renderAll();
   showToast(c.pago ? `Pagamento de ${c.nome} confirmado!` : `${c.nome} marcado como pendente.`);
@@ -1295,6 +1361,111 @@ function renderFinancials() {
   }).join("");
 }
 
+// ===== Aba Faturamento Mensal =====
+let mensalAno = new Date().getFullYear();
+let mensalMes = mesChave();
+
+function setAnoMensal(delta) {
+  mensalAno += delta;
+  mensalMes = mensalAno + "-" + mensalMes.slice(5);
+  renderMensal();
+}
+function selecionarMes(chave) { mensalMes = chave; renderMensal(); }
+
+function togglePagamentoMes(mes, id) {
+  const existe = !!pagMes(mes)["c" + id];
+  const c = dados.clientes.find(x => x.id === id);
+  if (existe) {
+    if (c) registrarPagamento(c, mes, false);
+    else { delete dados.pagamentos[mes]["c" + id]; if (!Object.keys(dados.pagamentos[mes]).length) delete dados.pagamentos[mes]; }
+  } else if (c) {
+    registrarPagamento(c, mes, true);
+  }
+  if (c && mes === mesChave()) c.pago = !existe;   // mantém o Assistente de Cobrança coerente
+  saveStorage();
+  renderAll();
+}
+
+function renderMensal() {
+  const el = document.getElementById("mensal-container");
+  if (!el) return;
+  const hoje = mesChave();
+  const totais = [];
+  for (let m = 1; m <= 12; m++) totais.push(totalMes(mensalAno + "-" + String(m).padStart(2, "0")));
+  const totalAno = totais.reduce((a, b) => a + b, 0);
+  const mesesComReceita = totais.filter(t => t > 0).length;
+  const media = mesesComReceita ? totalAno / mesesComReceita : 0;
+  const maxT = Math.max(...totais, 1);
+  const iMelhor = totais.indexOf(Math.max(...totais));
+
+  const barras = totais.map((t, i) => {
+    const chave = mensalAno + "-" + String(i + 1).padStart(2, "0");
+    const sel = chave === mensalMes;
+    const pct = (t / maxT) * 100;
+    return `
+      <div class="bar-row" style="cursor:pointer;${sel ? "background:var(--surface-2);border-radius:8px;padding:6px 8px;margin-left:-8px;margin-right:-8px;" : ""}" onclick="selecionarMes('${chave}')">
+        <div class="bar-header">
+          <span><strong>${MESES[i]}</strong>${chave === hoje ? ' <span style="color:var(--text-muted);">(mês atual)</span>' : ""}</span>
+          <span>${t > 0 ? dinheiro(t) : "—"}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;${sel ? "background:var(--blue);" : ""}"></div></div>
+      </div>`;
+  }).join("");
+
+  // Detalhe do mês selecionado
+  const pm = pagMes(mensalMes);
+  const linhas = dados.clientes.map(c => ({ id: c.id, nome: c.nome, valor: pm["c" + c.id] ? pm["c" + c.id].valor : c.valor, pago: !!pm["c" + c.id], pagoEm: pm["c" + c.id] ? pm["c" + c.id].pagoEm : "", removido: false }));
+  Object.entries(pm).forEach(([k, p]) => {
+    if (!dados.clientes.some(c => "c" + c.id === k)) linhas.push({ id: Number(k.slice(1)), nome: p.nome, valor: p.valor, pago: true, pagoEm: p.pagoEm, removido: true });
+  });
+  linhas.sort((a, b) => Number(b.pago) - Number(a.pago) || a.nome.localeCompare(b.nome));
+  const recebido = linhas.filter(l => l.pago).reduce((a, l) => a + (Number(l.valor) || 0), 0);
+  const emAberto = linhas.filter(l => !l.pago).reduce((a, l) => a + (Number(l.valor) || 0), 0);
+  const fmtData = iso => iso ? iso.split("-").reverse().join("/") : "";
+
+  const tabela = linhas.map(l => `
+    <tr>
+      <td><strong>${l.nome}</strong>${l.removido ? ' <span style="color:var(--text-muted);">(cliente removido)</span>' : ""}</td>
+      <td style="color:var(--accent);font-weight:700;">${dinheiro(l.valor)}</td>
+      <td>${l.pago ? '<span class="pill paid">Pago' + (l.pagoEm ? " em " + fmtData(l.pagoEm) : "") + "</span>" : '<span class="pill upcoming">Sem registro</span>'}</td>
+      <td><button class="sm ${l.pago ? "" : "primary"}" onclick="togglePagamentoMes('${mensalMes}', ${l.id})">${l.pago ? (l.removido ? "Apagar registro" : "Desfazer") : "✓ Marcar como pago"}</button></td>
+    </tr>`).join("") || '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Nenhum cliente cadastrado.</td></tr>';
+
+  el.innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:16px;">
+      <div class="kpi-card"><div class="kpi-label">Total em ${mensalAno}</div><div class="kpi-value kpi-accent">${dinheiro(totalAno)}</div><div class="kpi-sub">${mesesComReceita} ${mesesComReceita === 1 ? "mês" : "meses"} com recebimentos</div></div>
+      <div class="kpi-card"><div class="kpi-label">Média mensal</div><div class="kpi-value">${dinheiro(media)}</div><div class="kpi-sub">considerando meses com receita</div></div>
+      <div class="kpi-card"><div class="kpi-label">Melhor mês</div><div class="kpi-value">${totalAno > 0 ? MESES[iMelhor] : "—"}</div><div class="kpi-sub">${totalAno > 0 ? dinheiro(totais[iMelhor]) : "sem dados ainda"}</div></div>
+    </div>
+    <div class="two-col">
+      <div class="panel-card">
+        <h3>
+          <span>Faturamento por mês</span>
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <button class="sm" onclick="setAnoMensal(-1)" aria-label="Ano anterior">‹</button>
+            <strong>${mensalAno}</strong>
+            <button class="sm" onclick="setAnoMensal(1)" aria-label="Próximo ano">›</button>
+          </span>
+        </h3>
+        ${barras}
+      </div>
+      <div class="panel-card">
+        <h3><span>${nomeMes(mensalMes)}</span></h3>
+        <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px;">
+          <div><div class="kpi-label">Recebido</div><div class="kpi-value kpi-accent" style="font-size:22px;">${dinheiro(recebido)}</div></div>
+          <div><div class="kpi-label">Em aberto</div><div class="kpi-value kpi-amber" style="font-size:22px;">${dinheiro(emAberto)}</div></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Cliente</th><th>Valor</th><th>Status</th><th></th></tr></thead>
+            <tbody>${tabela}</tbody>
+          </table>
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">Clique em um mês ao lado para ver os detalhes. Você pode marcar pagamentos de meses anteriores para completar o histórico.</p>
+      </div>
+    </div>`;
+}
+
 // Modais & CRUD
 function switchTab(btn) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1409,6 +1580,8 @@ function saveClient() {
     showToast("Cliente cadastrado!");
   }
 
+  const salvo = dados.clientes.find(c => c.id === (editId || dados.clientes.reduce((m, x) => Math.max(m, x.id), 0)));
+  if (salvo) registrarPagamento(salvo, mesChave(), salvo.pago);
   saveStorage();
   closeModal("client-modal");
   renderAll();
@@ -1476,6 +1649,8 @@ function importJSON(event) {
       if (!parsed.config || !Array.isArray(parsed.clientes)) throw new Error();
       parsed.cobranca = parsed.cobranca || JSON.parse(JSON.stringify(DEFAULT_DATA.cobranca));
       parsed.clientes = parsed.clientes.map(c => ({ diaVencimento: 10, pago: false, ...c }));
+      parsed.pagamentos = parsed.pagamentos || dados.pagamentos || {};
+      parsed.versaoPag = 1;
       dados = parsed;
       saveStorage();
       renderAll();
