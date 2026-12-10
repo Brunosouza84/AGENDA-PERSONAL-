@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+f<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -147,7 +147,7 @@
     inset: 0;
     z-index: 300;
     background: var(--bg);
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
@@ -160,7 +160,7 @@
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 28px;
-    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 20px 45px rgba(40, 47, 63, 0.12);
   }
   .login-brand {
     display: flex;
@@ -738,10 +738,10 @@
 <body>
 
 <!-- TELA DE LOGIN / SENHA -->
-<div class="login-screen" id="login-screen">
+<div class="login-screen active" id="login-screen">
   <div class="login-card">
     <div class="login-brand">
-      <div class="brand-icon">PT</div>
+      <div class="brand-icon">GP</div>
       <div>
         <h2 style="font-size:18px; font-weight:800;">Acesso do Profissional</h2>
         <p style="font-size:12px; color:var(--text-muted);">Cada conta possui seu próprio banco de dados isolado</p>
@@ -765,7 +765,7 @@
     </div>
 
     <div class="login-note">
-      <strong>Como funciona:</strong> O login autentica pelo Firebase Authentication e lê/salva exclusivamente em <code>usuarios/{seu_uid}/agenda</code>. Configure sua <code>FIREBASE_API_KEY</code> no script caso ainda não tenha preenchido.
+      <strong>Como funciona:</strong> O login autentica pelo Firebase Authentication e lê/salva exclusivamente em <code>usuarios/{seu_uid}/agenda</code>.
     </div>
   </div>
 </div>
@@ -774,9 +774,9 @@
 <header>
   <div class="brand">
     <button type="button" class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Abrir menu">☰</button>
-    <div class="brand-icon">PT</div>
+    <div class="brand-icon">GP</div>
     <div>
-      <h1>Agenda & Cobrança — Personal Trainer</h1>
+      <h1>Gestão do Personal Trainer</h1>
       <p id="header-subtitle">Painel de Gestão de Horários, Faturamento e Lembretes WhatsApp</p>
     </div>
   </div>
@@ -1225,20 +1225,14 @@ const DEFAULT_DATA = {
 
 // ===== Firebase Realtime Database + Authentication REST =====
 const FIREBASE_URL = "https://gestao-de-personal-trainer-default-rtdb.firebaseio.com";
-// Preencha sua API Key do Firebase Console para ativar o login por e-mail/senha.
-// Se deixar vazio ("") ou "LOCAL", o painel abre em modo local/convidado para teste imediato.
 const FIREBASE_API_KEY = "AIzaSyDv0ub42FUyQh4-tVAmiBTVPwj9vkucYP8";
 
-let authSession = loadAuthSession();
+// Limpa sessões antigas ao abrir uma nova versão para exigir o login do usuário na abertura
+try { localStorage.removeItem("agenda_personal_auth_v1"); } catch (e) {}
+let authSession = null;
+
 function loadAuthSession() {
-  try {
-    const raw = localStorage.getItem("agenda_personal_auth_v1");
-    if (!raw) return null;
-    const s = JSON.parse(raw);
-    if (!s || !s.uid || !s.idToken) return null;
-    if (s.expiresAt && Date.now() > s.expiresAt) return null;
-    return s;
-  } catch (e) { return null; }
+  return authSession;
 }
 function saveAuthSession(s) {
   authSession = s;
@@ -1420,10 +1414,12 @@ function atualizarTelaAuth() {
   const userLabel = document.getElementById("user-label");
   const userUidLabel = document.getElementById("user-uid-label");
 
-  if (authAtivo() && !authSession) {
+  if (!authSession) {
+    loginScreen.style.display = "flex";
     loginScreen.classList.add("active");
     btnLogout.style.display = "none";
   } else {
+    loginScreen.style.display = "none";
     loginScreen.classList.remove("active");
     btnLogout.style.display = authAtivo() ? "inline-flex" : "none";
   }
@@ -1432,8 +1428,8 @@ function atualizarTelaAuth() {
     userLabel.textContent = authSession.email;
     userUidLabel.textContent = `ID: ${authSession.uid.slice(0, 10)}…`;
   } else {
-    userLabel.textContent = authAtivo() ? "Sessão ativa" : "Modo Local / Convidado";
-    userUidLabel.textContent = authAtivo() ? "Banco isolado por usuário" : "Defina FIREBASE_API_KEY p/ login";
+    userLabel.textContent = "Aguardando Login";
+    userUidLabel.textContent = "Faça login para acessar sua conta";
   }
 }
 
@@ -1522,10 +1518,7 @@ function tratarErroNuvem(e, padrao) {
     texto = padrao + " (rede/bloqueio)";
     dica = "Não foi possível conectar ao Firebase. Detalhe: " + m;
   }
-  _detalheErro = dica + "
-
-Endereço usado:
-" + getDBUrl();
+  _detalheErro = dica + "\n\nEndereço usado:\n" + getDBUrl();
   setSyncStatus("err", texto);
 }
 
@@ -2527,6 +2520,7 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove("show"), 2600);
 }
 
+atualizarTelaAuth();
 renderAll();
 iniciarSincronizacao();
 </script>
