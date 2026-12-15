@@ -1,9 +1,9 @@
-f<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agenda & Cobrança — Personal Trainer</title>
+<title>PulseFit — Gestão & Agenda Personal</title>
 <style>
   :root {
     --bg: #f4f7f9;
@@ -141,48 +141,154 @@ f<!DOCTYPE html>
     min-height: 100vh;
   }
 
-  /* Login Overlay */
+  /* Login Overlay Moderno PulseFit */
   .login-screen {
     position: fixed;
     inset: 0;
     z-index: 300;
-    background: var(--bg);
+    background:
+      radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.16), transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(2, 132, 199, 0.18), transparent 44%),
+      linear-gradient(145deg, #090d16 0%, #0f172a 52%, #0b1926 100%);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
+    overflow-y: auto;
   }
   .login-screen.active { display: flex; }
   .login-card {
+    position: relative;
     width: 100%;
-    max-width: 420px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 28px;
-    box-shadow: 0 20px 45px rgba(40, 47, 63, 0.12);
+    max-width: 440px;
+    background: rgba(20, 26, 38, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(52, 211, 153, 0.22);
+    border-radius: 20px;
+    padding: 32px 28px;
+    color: #f8fafc;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
-  .login-brand {
+  .login-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    margin-bottom: 24px;
+  }
+  .login-brand-row {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 18px;
+    gap: 14px;
+    width: 100%;
+  }
+  .login-brand-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .login-logo-ring {
+    width: 66px;
+    height: 66px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(2, 132, 199, 0.16));
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 12px 28px rgba(16, 185, 129, 0.18);
+  }
+  .login-brand-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(90deg, #38bdf8 0%, #34d399 60%, #6ee7b7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.12;
+  }
+  .login-brand-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+  .login-brand-sub {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-top: 12px;
+    width: 100%;
+  }
+  .login-card label {
+    color: #cbd5e1;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+  .login-card input {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #2a3548;
+    color: #f8fafc;
+    padding: 11px 13px;
+    border-radius: 10px;
+    font-size: 13.5px;
+  }
+  .login-card input:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+  }
+  .login-btn-primary {
+    width: 100%;
+    justify-content: center;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    border: none !important;
+    color: #042f2e !important;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+  }
+  .login-btn-primary:hover {
+    filter: brightness(1.06);
+  }
+  .login-btn-secondary {
+    width: 100%;
+    justify-content: center;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    background: rgba(30, 41, 59, 0.65);
+    border: 1px solid #334155;
+    color: #cbd5e1;
+  }
+  .login-btn-secondary:hover {
+    border-color: #38bdf8;
+    color: #ffffff;
+    background: rgba(56, 189, 248, 0.12);
   }
   .login-note {
-    margin-top: 14px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    font-size: 12px;
-    color: var(--text-muted);
+    margin-top: 18px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    font-size: 11.5px;
+    color: #94a3b8;
+    line-height: 1.45;
+  }
+  .login-note code {
+    color: #34d399;
+    font-size: 11px;
   }
 
-  /* Top Header */
+  /* Refinamento interno PulseFit */
   header {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
-    padding: 14px 22px;
+    padding: 13px 22px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -193,8 +299,86 @@ f<!DOCTYPE html>
     z-index: 60;
     box-shadow: var(--shadow);
   }
-
-  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(13, 148, 136, 0.28);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  [data-theme="dark-performance"] .brand-logo-box,
+  [data-theme="midnight-blue"] .brand-logo-box,
+  [data-theme="grafite-laranja"] .brand-logo-box {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(52, 211, 153, 0.28);
+  }
+  .brand-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-badge-pill {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(13, 148, 136, 0.25);
+  }
+  .sidebar-brand-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 14px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  [data-theme="esmeralda-pro"] .sidebar-brand-card {
+    border-bottom-color: #1e4650;
+  }
+  .sidebar-brand-card strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .sidebar-brand-card span {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  [data-theme="esmeralda-pro"] .sidebar-brand-card span {
+    color: #94a3b8;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-left: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.amber-border { border-top-color: var(--amber); }
+  .kpi-card.blue-border { border-top-color: var(--blue); }
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
   .brand-icon {
     width: 40px; height: 40px; border-radius: 10px;
     background: var(--accent-soft); border: 1px solid var(--accent);
@@ -583,6 +767,31 @@ f<!DOCTYPE html>
   .data-table th { color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; background: var(--surface-2); }
   .data-table tr:hover td { background: var(--surface-2); }
 
+
+  /* Charts */
+  .chart-box {
+    position: relative;
+    width: 100%;
+    height: 270px;
+  }
+  .chart-box.sm {
+    height: 210px;
+  }
+  .chart-box.tall {
+    height: 320px;
+  }
+  .chart-hint {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .three-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
   /* Bar Chart */
   .bar-row { margin-bottom: 12px; }
   .bar-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; gap: 8px; }
@@ -734,38 +943,58 @@ f<!DOCTYPE html>
     .theme-grid { grid-template-columns: 1fr; }
   }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
 <!-- TELA DE LOGIN / SENHA -->
 <div class="login-screen active" id="login-screen">
   <div class="login-card">
-    <div class="login-brand">
-      <div class="brand-icon">GP</div>
-      <div>
-        <h2 style="font-size:18px; font-weight:800;">Acesso do Profissional</h2>
-        <p style="font-size:12px; color:var(--text-muted);">Cada conta possui seu próprio banco de dados isolado</p>
+    <div class="login-hero">
+      <div class="login-brand-row">
+        <div class="login-logo-ring">
+          <svg viewBox="0 0 72 72" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="pfLoginGrad" x1="8" y1="64" x2="64" y2="8" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0ea5e9"/>
+                <stop offset="55%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#34d399"/>
+              </linearGradient>
+            </defs>
+            <rect x="30" y="6" width="12" height="5.5" rx="2.5" fill="url(#pfLoginGrad)"/>
+            <path d="M51 13L55.5 17.5" stroke="url(#pfLoginGrad)" stroke-width="4.2" stroke-linecap="round"/>
+            <circle cx="36" cy="39" r="23" stroke="url(#pfLoginGrad)" stroke-width="4.5" opacity="0.92"/>
+            <path d="M27 50V28H39C43.5 28 46.2 30.6 46.2 34.5C46.2 38.4 43.5 41 39 41H27" stroke="url(#pfLoginGrad)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 44L29 36L36.5 41.5L53.5 23" stroke="url(#pfLoginGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M45 23H53.5V31.5" stroke="url(#pfLoginGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="login-brand-copy">
+          <div class="login-brand-title">PulseFit</div>
+          <div class="login-brand-tag">Gestão &amp; Agenda Personal</div>
+        </div>
       </div>
+      <p class="login-brand-sub">Controle de horários, cobranças no WhatsApp e performance financeira em um só lugar.</p>
     </div>
 
     <div class="alert-error" id="login-error"></div>
 
     <div class="form-group">
-      <label for="login-email">E-mail</label>
+      <label for="login-email">E-mail profissional</label>
       <input type="email" id="login-email" placeholder="seuemail@exemplo.com" autocomplete="email">
     </div>
     <div class="form-group">
-      <label for="login-password">Senha</label>
+      <label for="login-password">Senha de acesso</label>
       <input type="password" id="login-password" placeholder="Digite sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter') fazerLogin()">
     </div>
 
-    <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px;">
-      <button class="primary" id="btn-login" onclick="fazerLogin()" style="width:100%; justify-content:center; padding:10px 14px;">Entrar no Painel</button>
-      <button type="button" onclick="enviarRecuperacaoSenha()" style="width:100%; justify-content:center; font-size:12px;">Esqueci minha senha</button>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:18px;">
+      <button type="button" class="primary login-btn-primary" id="btn-login" onclick="fazerLogin()">Entrar no PulseFit</button>
+      <button type="button" class="login-btn-secondary" onclick="enviarRecuperacaoSenha()">Esqueci minha senha</button>
     </div>
 
     <div class="login-note">
-      <strong>Como funciona:</strong> O login autentica pelo Firebase Authentication e lê/salva exclusivamente em <code>usuarios/{seu_uid}/agenda</code>.
+      <strong>Ambiente isolado por conta:</strong> Cada profissional acessa com segurança seus próprios dados em <code>usuarios/{seu_uid}/agenda</code>.
     </div>
   </div>
 </div>
@@ -774,10 +1003,26 @@ f<!DOCTYPE html>
 <header>
   <div class="brand">
     <button type="button" class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Abrir menu">☰</button>
-    <div class="brand-icon">GP</div>
+    <div class="brand-logo-box"><svg viewBox="0 0 72 72" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="pfHeadGrad" x1="8" y1="64" x2="64" y2="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="55%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+  </defs>
+  <rect x="30" y="6" width="12" height="5.5" rx="2.5" fill="url(#pfHeadGrad)"/>
+  <path d="M51 13L55.5 17.5" stroke="url(#pfHeadGrad)" stroke-width="4.2" stroke-linecap="round"/>
+  <circle cx="36" cy="39" r="23" stroke="url(#pfHeadGrad)" stroke-width="4.5"/>
+  <path d="M27 50V28H39C43.5 28 46.2 30.6 46.2 34.5C46.2 38.4 43.5 41 39 41H27" stroke="url(#pfHeadGrad)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 44L29 36L36.5 41.5L53.5 23" stroke="url(#pfHeadGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45 23H53.5V31.5" stroke="url(#pfHeadGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div>
     <div>
-      <h1>Gestão do Personal Trainer</h1>
-      <p id="header-subtitle">Painel de Gestão de Horários, Faturamento e Lembretes WhatsApp</p>
+      <div class="brand-title-row">
+        <h1>PulseFit</h1>
+      </div>
+      <p id="header-subtitle">Gestão &amp; Agenda Personal • Horários, Cobrança e Performance</p>
     </div>
   </div>
   <div class="header-actions">
@@ -835,10 +1080,9 @@ f<!DOCTYPE html>
 
   <!-- CONTEÚDO PRINCIPAL -->
   <main class="content-area">
-    <section class="kpi-grid" id="kpi-container"></section>
-
     <!-- ABA 1: QUADRO SEMANAL -->
     <section id="tab-quadro" class="tab-panel active">
+      <div class="kpi-grid" id="kpi-quadro"></div>
       <div class="toolbar">
         <div class="legend">
           <span><i class="dot" style="background:var(--accent)"></i>Livre ≥ 1h (clique para agendar)</span>
@@ -858,21 +1102,34 @@ f<!DOCTYPE html>
 
     <!-- ABA 2: VAGAS E BUSCA RÁPIDA -->
     <section id="tab-vagas" class="tab-panel">
-      <div class="panel-card">
-        <h3>
-          <span>Buscar Horário de Início Disponível (mín. 60 min)</span>
-          <select id="search-duration" onchange="renderVacancies()" style="width:145px;">
-            <option value="60" selected>60 min (1h)</option>
-            <option value="90">90 min (1h30)</option>
-            <option value="120">120 min (2h)</option>
-          </select>
-        </h3>
-        <div id="vacancy-slots-list"></div>
+      <div class="kpi-grid" id="kpi-vagas"></div>
+      <div class="two-col">
+        <div class="panel-card">
+          <h3>
+            <span>Buscar Horário de Início Disponível (mín. 60 min)</span>
+            <select id="search-duration" onchange="renderVacancies()" style="width:145px;">
+              <option value="60" selected>60 min (1h)</option>
+              <option value="90">90 min (1h30)</option>
+              <option value="120">120 min (2h)</option>
+            </select>
+          </h3>
+          <div id="vacancy-slots-list"></div>
+        </div>
+        <div class="panel-card">
+          <h3>
+            <span>Horas Ocupadas vs. Livres por Dia</span>
+            <span class="chart-hint">Janelas ≥ 1h</span>
+          </h3>
+          <div class="chart-box">
+            <canvas id="chart-vagas-dias"></canvas>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ABA 3: ASSISTENTE E COBRANÇA -->
     <section id="tab-cobrancas" class="tab-panel">
+      <div class="kpi-grid" id="kpi-cobrancas"></div>
       <div class="info-box">
         <strong>Como funciona o Assistente de Cobrança:</strong> Configure sua chave Pix e quantos dias antes deseja lembrar o aluno.
         Os alunos com vencimento próximo ou em aberto aparecem prontos abaixo com a contagem exata de dias e botão de envio direto no WhatsApp.
@@ -895,8 +1152,19 @@ f<!DOCTYPE html>
           <div id="cobrancas-list"></div>
         </div>
 
-        <div class="panel-card">
-          <h3>Configurar Mensagem & Automação</h3>
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="panel-card">
+            <h3>
+              <span>Termômetro de Cobrança do Mês</span>
+              <span class="chart-hint" id="chart-cobranca-sub">Distribuição dos planos</span>
+            </h3>
+            <div class="chart-box sm">
+              <canvas id="chart-cobranca-status"></canvas>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>Configurar Mensagem & Automação</h3>
           <div class="form-row">
             <div class="form-group">
               <label>Antecedência do Lembrete (dias)</label>
@@ -926,12 +1194,14 @@ f<!DOCTYPE html>
             </div>
             <div class="code-block" id="automation-code-preview"></div>
           </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ABA 4: CLIENTES E PLANOS -->
     <section id="tab-clientes" class="tab-panel">
+      <div class="kpi-grid" id="kpi-clientes"></div>
       <div class="panel-card" style="overflow-x:auto;">
         <div class="toolbar">
           <h3>Clientes Cadastrados</h3>
@@ -960,12 +1230,42 @@ f<!DOCTYPE html>
       <div class="kpi-grid" id="ticket-medio-kpis"></div>
       <div class="two-col">
         <div class="panel-card">
-          <h3>Receita Mensal por Cliente</h3>
-          <div id="finance-bars"></div>
+          <h3>
+            <span>Receita Mensal por Cliente</span>
+            <span class="chart-hint">Ordenado por valor</span>
+          </h3>
+          <div class="chart-box tall">
+            <canvas id="chart-fin-clientes"></canvas>
+          </div>
         </div>
         <div class="panel-card">
-          <h3>Ocupação por Dia da Semana</h3>
-          <div id="day-stats"></div>
+          <h3>
+            <span>Ocupação e Carga por Dia da Semana</span>
+            <span class="chart-hint">% do expediente</span>
+          </h3>
+          <div class="chart-box tall">
+            <canvas id="chart-fin-dias"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="panel-card">
+          <h3>
+            <span>Composição da Receita (Mês Atual)</span>
+            <span class="chart-hint">Mensalidades vs. Avulsos</span>
+          </h3>
+          <div class="chart-box sm">
+            <canvas id="chart-fin-composicao"></canvas>
+          </div>
+        </div>
+        <div class="panel-card">
+          <h3>
+            <span>Valor Hora-Aula por Cliente</span>
+            <span class="chart-hint">Mensalidade ÷ (~4 sem)</span>
+          </h3>
+          <div class="chart-box sm">
+            <canvas id="chart-fin-hora-cliente"></canvas>
+          </div>
         </div>
       </div>
     </section>
@@ -1644,6 +1944,23 @@ function toggleOcultar() {
 function getColor(id) {
   return PALETTE[(id - 1) % PALETTE.length];
 }
+
+const DARK_PALETTE = [
+  { bg: "rgba(56, 189, 248, 0.16)", border: "#38bdf8", text: "#e0f2fe" },
+  { bg: "rgba(167, 139, 250, 0.16)", border: "#a78bfa", text: "#ede9fe" },
+  { bg: "rgba(244, 114, 182, 0.16)", border: "#f472b6", text: "#fce7f3" },
+  { bg: "rgba(251, 191, 36, 0.16)", border: "#fbbf24", text: "#fef3c7" },
+  { bg: "rgba(45, 212, 191, 0.16)", border: "#2dd4bf", text: "#ccfbf1" },
+  { bg: "rgba(129, 140, 248, 0.16)", border: "#818cf8", text: "#e0e7ff" },
+  { bg: "rgba(251, 146, 60, 0.16)", border: "#fb923c", text: "#ffedd5" },
+  { bg: "rgba(34, 211, 238, 0.16)", border: "#22d3ee", text: "#cffafe" },
+  { bg: "rgba(163, 230, 53, 0.15)", border: "#a3e635", text: "#ecfccb" }
+];
+
+function getDarkColor(id) {
+  return DARK_PALETTE[(id - 1) % DARK_PALETTE.length];
+}
+
 function sessoes(ignorarId = null) {
   const out = [];
   for (const c of dados.clientes) {
@@ -1726,7 +2043,46 @@ function renderAll() {
     `Expediente: ${cfg.inicio} às ${cfg.fim} • Grade: ${cfg.passo} min • ${cfg.dias.map(d => DIAS[d]).join(", ")}`;
 }
 
-function renderKPIs() {
+function dadosPrevistoRecebido() {
+  const mesAtual = mesChave();
+  const receitaPlanos = dados.clientes.reduce((acc, c) => acc + c.valor, 0);
+  const avulsosPagos = avulsosDoMes(mesAtual, true).reduce((acc, a) => acc + Number(a.valor || 0), 0);
+  const avulsosPend = avulsosDoMes(mesAtual, false).filter(a => !a.pago).reduce((acc, a) => acc + Number(a.valor || 0), 0);
+  const previsto = receitaPlanos + avulsosPagos + avulsosPend;
+  const recebido = dados.clientes.filter(c => c.pago).reduce((acc, c) => acc + c.valor, 0) + avulsosPagos;
+  return { previsto, recebido };
+}
+
+function cardTaxaRecebimento() {
+  const { previsto, recebido } = dadosPrevistoRecebido();
+  const taxa = previsto > 0 ? (recebido / previsto) * 100 : 0;
+  return kpiCard("Taxa de Recebimento (Mês)", `${taxa.toFixed(1).replace(".", ",")}%`,
+    `${dinheiro(recebido)} de ${dinheiro(previsto)} previstos`, "", taxa >= 100 ? "kpi-accent" : "");
+}
+
+function cardVariacaoMes() {
+  const [ano, mes] = mensalMes.split("-").map(Number);
+  const ant = new Date(ano, mes - 2, 1);
+  const chaveAnt = mesChave(ant);
+  const atual = totalMes(mensalMes);
+  const anterior = totalMes(chaveAnt);
+  const delta = atual - anterior;
+  const sinal = delta > 0 ? "+" : delta < 0 ? "−" : "";
+  const nomeAnt = MESES[ant.getMonth()];
+  let valor, sub, cls = "", vCls = "";
+  if (anterior > 0) {
+    const pct = (delta / anterior) * 100;
+    valor = `${sinal}${Math.abs(pct).toFixed(1).replace(".", ",")}%`;
+    sub = `${sinal}${dinheiro(Math.abs(delta))} vs ${nomeAnt}`;
+    vCls = delta >= 0 ? "kpi-accent" : "kpi-amber";
+  } else {
+    valor = "—";
+    sub = `sem recebimentos em ${nomeAnt} para comparar`;
+  }
+  return kpiCard(`Variação em ${MESES[mes - 1]}`, valor, sub, "blue-border", vCls);
+}
+
+function cardsFinanceirosMes() {
   const mesAtual = mesChave();
   const receitaPlanos = dados.clientes.reduce((acc, c) => acc + c.valor, 0);
   const avulsosPagosMes = avulsosDoMes(mesAtual, true).reduce((acc, a) => acc + Number(a.valor || 0), 0);
@@ -1735,16 +2091,9 @@ function renderKPIs() {
 
   const recebidoMes = dados.clientes.filter(c => c.pago).reduce((acc, c) => acc + c.valor, 0) + avulsosPagosMes;
   const pendenteMes = Math.max(0, totalReceita - recebidoMes);
-
   const totalClientes = dados.clientes.length;
-  const allSess = sessoes();
-  const totalMin = allSess.reduce((acc, s) => acc + (s.fim - s.ini), 0);
-  const totalHoras = totalMin / 60;
-  const cfg = dados.config;
-  const capMin = cfg.dias.length * Math.max(0, paraMin(cfg.fim) - paraMin(cfg.inicio));
-  const ocupacao = capMin > 0 ? ((totalMin / capMin) * 100).toFixed(1) : 0;
 
-  document.getElementById("kpi-container").innerHTML = `
+  return `
     <div class="kpi-card">
       <div class="kpi-label">Receita Prevista (Mês)</div>
       <div class="kpi-value kpi-accent">${dinheiro(totalReceita)}</div>
@@ -1754,18 +2103,134 @@ function renderKPIs() {
       <div class="kpi-label">A Receber no Mês</div>
       <div class="kpi-value kpi-amber">${dinheiro(pendenteMes)}</div>
       <div class="kpi-sub">${dados.clientes.filter(c => !c.pago).length} de ${totalClientes} planos pendentes</div>
-    </div>
-    <div class="kpi-card blue-border">
-      <div class="kpi-label">Carga Semanal</div>
-      <div class="kpi-value kpi-blue">${totalHoras.toFixed(1)} h</div>
-      <div class="kpi-sub">${allSess.length} sessões na semana</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Taxa de Ocupação</div>
-      <div class="kpi-value">${ocupacao}%</div>
-      <div class="kpi-sub">${totalClientes} alunos/duplas ativos</div>
-    </div>
-  `;
+    </div>`;
+}
+
+function kpiCard(label, valor, sub, cls = "", valorCls = "", valorStyle = "") {
+  return `
+    <div class="kpi-card ${cls}">
+      <div class="kpi-label">${label}</div>
+      <div class="kpi-value ${valorCls}"${valorStyle ? ` style="${valorStyle}"` : ""}>${valor}</div>
+      <div class="kpi-sub">${sub}</div>
+    </div>`;
+}
+
+function minutosOcupadosSemana() {
+  return sessoes().reduce((acc, s) => acc + (s.fim - s.ini), 0);
+}
+function taxaOcupacaoSemana() {
+  const cfg = dados.config;
+  const capMin = cfg.dias.length * Math.max(0, paraMin(cfg.fim) - paraMin(cfg.inicio));
+  return capMin > 0 ? ((minutosOcupadosSemana() / capMin) * 100).toFixed(1) : "0.0";
+}
+function fmtHoras(min) {
+  const h = min / 60;
+  return (Number.isInteger(h) ? h : h.toFixed(1)) + " h";
+}
+
+function renderKPIs() {
+  renderKpiQuadro();
+  renderKpiVagas();
+  renderKpiClientes();
+}
+
+// ----- Quadro Semanal -----
+function renderKpiQuadro() {
+  const cfg = dados.config;
+  const allSess = sessoes();
+  const totalMin = minutosOcupadosSemana();
+
+  const agora = new Date();
+  const diaHoje = (agora.getDay() + 6) % 7; // 0 = seg ... 6 = dom
+  const minAgora = agora.getHours() * 60 + agora.getMinutes();
+  const sessHoje = allSess.filter(s => s.dia === diaHoje).sort((a, b) => a.ini - b.ini);
+  const proxima = sessHoje.find(s => s.ini >= minAgora);
+  let subHoje;
+  if (!sessHoje.length) subHoje = "Nenhuma sessão agendada hoje";
+  else if (proxima) subHoje = `Próxima: ${paraHora(proxima.ini)} • ${proxima.cliente.nome}`;
+  else subHoje = "Nenhuma sessão restante hoje";
+
+  let diaCheio = null;
+  cfg.dias.forEach(d => {
+    const ds = allSess.filter(s => s.dia === d);
+    const min = ds.reduce((acc, s) => acc + (s.fim - s.ini), 0);
+    if (min > 0 && (!diaCheio || min > diaCheio.min)) diaCheio = { dia: d, min, qtd: ds.length };
+  });
+
+  document.getElementById("kpi-quadro").innerHTML =
+    kpiCard("Sessões Hoje", sessHoje.length, subHoje, "", "kpi-accent") +
+    kpiCard("Carga Semanal", `${(totalMin / 60).toFixed(1)} h`, `${allSess.length} sessões na semana`, "blue-border", "kpi-blue") +
+    kpiCard("Taxa de Ocupação", `${taxaOcupacaoSemana()}%`, `${dados.clientes.length} alunos/duplas ativos`) +
+    kpiCard("Dia Mais Cheio", diaCheio ? DIAS_FULL[diaCheio.dia] : "—",
+      diaCheio ? `${diaCheio.qtd} ${diaCheio.qtd === 1 ? "sessão" : "sessões"} • ${fmtHoras(diaCheio.min)}` : "sem sessões ainda", "amber-border");
+}
+
+// ----- Vagas e Busca Rápida -----
+function renderKpiVagas() {
+  const cfg = dados.config;
+  let janelas = 0, minLivres = 0;
+  let melhorDia = null, maiorJanela = null;
+
+  cfg.dias.forEach(d => {
+    const livres = livresDoDia(d, 60);
+    const minDia = livres.reduce((acc, [a, b]) => acc + (b - a), 0);
+    janelas += livres.length;
+    minLivres += minDia;
+    if (minDia > 0 && (!melhorDia || minDia > melhorDia.min)) melhorDia = { dia: d, min: minDia, qtd: livres.length };
+    livres.forEach(([a, b]) => {
+      if (!maiorJanela || (b - a) > maiorJanela.dur) maiorJanela = { dia: d, ini: a, fim: b, dur: b - a };
+    });
+  });
+
+  document.getElementById("kpi-vagas").innerHTML =
+    kpiCard("Horários Livres na Semana", janelas, `${fmtHoras(minLivres)} livres no total (janelas de 1h+)`, "", "kpi-accent") +
+    kpiCard("Dia com Mais Vagas", melhorDia ? DIAS_FULL[melhorDia.dia] : "—",
+      melhorDia ? `${fmtHoras(melhorDia.min)} livres • ${melhorDia.qtd} ${melhorDia.qtd === 1 ? "janela" : "janelas"}` : "sem janelas livres", "blue-border", "kpi-blue") +
+    kpiCard("Maior Janela Contínua", maiorJanela ? fmtHoras(maiorJanela.dur) : "—",
+      maiorJanela ? `${DIAS_FULL[maiorJanela.dia]}, ${paraHora(maiorJanela.ini)} às ${paraHora(maiorJanela.fim)}` : "sem janelas livres", "amber-border") +
+    kpiCard("Taxa de Ocupação", `${taxaOcupacaoSemana()}%`, `${fmtHoras(minutosOcupadosSemana())} ocupadas na semana`);
+}
+
+// ----- Assistente e Cobrança -----
+function renderKpiCobrancas() {
+  const diasAntes = Number((dados.cobranca || {}).diasAntes || 3);
+  const itens = dados.clientes.map(c => ({ c, st: calcularStatusVencimento(c) }));
+  const soma = arr => arr.reduce((acc, x) => acc + Number(x.c.valor || 0), 0);
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+  const pendentes = itens.filter(x => !x.c.pago);
+  const vencendo = pendentes.filter(x => x.st.diffDias >= 0 && x.st.diffDias <= diasAntes);
+  const atrasados = pendentes.filter(x => x.st.diffDias < 0);
+  const pagos = itens.filter(x => x.c.pago);
+
+  document.getElementById("kpi-cobrancas").innerHTML =
+    kpiCard("Pendentes no Mês", dinheiro(soma(pendentes)), `${plural(pendentes.length, "plano pendente", "planos pendentes")} de ${dados.clientes.length}`, "amber-border", "kpi-amber") +
+    kpiCard("Vencendo nos Próximos Dias", plural(vencendo.length, "aluno", "alunos"),
+      vencendo.length ? `${dinheiro(soma(vencendo))} • até ${diasAntes} ${diasAntes === 1 ? "dia" : "dias"}` : `nada vencendo em ${diasAntes} ${diasAntes === 1 ? "dia" : "dias"}`, "blue-border", "kpi-blue") +
+    kpiCard("Em Atraso", plural(atrasados.length, "aluno", "alunos"),
+      atrasados.length ? `${dinheiro(soma(atrasados))} vencidos e não pagos` : "nenhum vencimento em atraso", "", atrasados.length ? "kpi-amber" : "") +
+    kpiCard("Já Pagos no Mês", dinheiro(soma(pagos)), `${plural(pagos.length, "plano pago", "planos pagos")} de ${dados.clientes.length}`, "", "kpi-accent");
+}
+
+// ----- Clientes e Planos -----
+function renderKpiClientes() {
+  const total = dados.clientes.length;
+  const adimplentes = dados.clientes.filter(c => c.pago).length;
+  const pendentes = total - adimplentes;
+  const somaPlanos = dados.clientes.reduce((acc, c) => acc + Number(c.valor || 0), 0);
+  const ticket = total > 0 ? somaPlanos / total : 0;
+  const totalSess = dados.clientes.reduce((acc, c) => acc + c.horarios.length, 0);
+
+  let topo = null;
+  dados.clientes.forEach(c => { if (!topo || c.horarios.length > topo.horarios.length) topo = c; });
+
+  document.getElementById("kpi-clientes").innerHTML =
+    kpiCard("Clientes Ativos", total, `${totalSess} ${totalSess === 1 ? "sessão" : "sessões"} fixas por semana`, "", "kpi-accent") +
+    kpiCard("Adimplentes / Pendentes", `${adimplentes} <span style="font-size:14px;color:var(--text-muted);font-weight:600;">/ ${pendentes}</span>`,
+      `${total ? Math.round((adimplentes / total) * 100) : 0}% dos planos pagos neste mês`, "blue-border") +
+    kpiCard("Ticket Médio / Cliente", dinheiro(ticket), `Média entre ${total} ${total === 1 ? "plano" : "planos"}`, "amber-border", "kpi-amber") +
+    kpiCard("Cliente com Mais Sessões", topo ? topo.nome : "—",
+      topo ? `${topo.horarios.length} ${topo.horarios.length === 1 ? "sessão" : "sessões"} por semana` : "sem clientes", "", "", "font-size:19px;");
 }
 
 function updateFilterDropdown() {
@@ -1803,11 +2268,9 @@ function renderSchedule() {
       if (s) {
         const span = Math.max(1, Math.ceil((s.fim - t) / passo));
         for (let k = 1; k < span; k++) skipMap[`${d}_${t + k * passo}`] = true;
-        const col = getColor(s.cliente.id);
+        const col = isDarkTheme ? getDarkColor(s.cliente.id) : getColor(s.cliente.id);
         const dimmed = filterId && s.cliente.id !== filterId ? "opacity:0.2;" : "";
-        const styleAttr = isDarkTheme
-          ? `background:var(--blue-soft); border-left:3px solid var(--blue); color:var(--text); ${dimmed}`
-          : `background:${col.bg}; border-left:3px solid ${col.border}; color:${col.text}; ${dimmed}`;
+        const styleAttr = `background:${col.bg}; border-left:3px solid ${col.border}; color:${col.text}; ${dimmed}`;
         html += `<td rowspan="${span}" class="slot-busy" onclick="openClientModal(${s.cliente.id})" style="${styleAttr}">
           <span class="client-title">${s.cliente.nome}</span>
           <span class="client-meta">${paraHora(s.ini)} – ${paraHora(s.fim)} (${s.duracao}m)</span>
@@ -1844,6 +2307,7 @@ function renderVacancies() {
       </div>`;
   }
   document.getElementById("vacancy-slots-list").innerHTML = slotsHtml;
+  renderVagasChart();
 }
 
 function renderCobrancas() {
@@ -1851,6 +2315,7 @@ function renderCobrancas() {
   document.getElementById("mes-referencia-label").textContent = `${MESES[hoje.getMonth()]}/${hoje.getFullYear()}`;
 
   const cob = dados.cobranca;
+  renderKpiCobrancas();
   document.getElementById("cob-dias-antes").value = String(cob.diasAntes || 3);
   document.getElementById("cob-pix").value = cob.pix || "";
   document.getElementById("cob-template").value = cob.template || DEFAULT_TEMPLATE;
@@ -1922,6 +2387,7 @@ function renderCobrancas() {
   }
 
   renderAutomationPreview();
+  renderCobrancasChart();
 }
 
 function saveCobrancaConfig() {
@@ -2041,6 +2507,139 @@ function renderClientsTable() {
   }).join("") || `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">Nenhum cliente encontrado.</td></tr>`;
 }
 
+const _charts = {};
+
+function getThemeColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = name => cs.getPropertyValue(name).trim();
+  return {
+    accent: v("--accent") || "#0d9488",
+    accentSoft: v("--accent-soft") || "rgba(13, 148, 136, 0.15)",
+    blue: v("--blue") || "#0284c7",
+    blueSoft: v("--blue-soft") || "rgba(2, 132, 199, 0.15)",
+    amber: v("--amber") || "#d97706",
+    amberSoft: v("--amber-soft") || "rgba(217, 119, 6, 0.15)",
+    danger: v("--danger") || "#dc2626",
+    text: v("--text") || "#0f172a",
+    muted: v("--text-muted") || "#64748b",
+    border: v("--border") || "#e2e8f0",
+    surface: v("--surface") || "#ffffff"
+  };
+}
+
+function mountChart(id, config) {
+  if (typeof Chart === "undefined") return;
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  if (_charts[id]) {
+    _charts[id].destroy();
+    delete _charts[id];
+  }
+  _charts[id] = new Chart(canvas.getContext("2d"), config);
+}
+
+function fmtChartBRL(val) {
+  return ocultarValores ? "R$ ••••" : dinheiroReal(val);
+}
+
+function renderVagasChart() {
+  const c = getThemeColors();
+  const cfg = dados.config;
+  const allSess = sessoes();
+  const labels = cfg.dias.map(d => DIAS_FULL[d].slice(0, 3));
+  const ocupadas = cfg.dias.map(d => {
+    const min = allSess.filter(s => s.dia === d).reduce((acc, s) => acc + (s.fim - s.ini), 0);
+    return Number((min / 60).toFixed(1));
+  });
+  const livres = cfg.dias.map(d => {
+    const min = livresDoDia(d, 60).reduce((acc, [a, b]) => acc + (b - a), 0);
+    return Number((min / 60).toFixed(1));
+  });
+
+  mountChart("chart-vagas-dias", {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [
+        {
+          label: "Ocupadas (h)",
+          data: ocupadas,
+          backgroundColor: c.blue,
+          borderRadius: 6
+        },
+        {
+          label: "Livres ≥ 1h (h)",
+          data: livres,
+          backgroundColor: c.accent,
+          borderRadius: 6
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: c.text, font: { size: 12, weight: "600" } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}h`
+          }
+        }
+      },
+      scales: {
+        x: { stacked: true, ticks: { color: c.muted }, grid: { display: false } },
+        y: { stacked: true, beginAtZero: true, ticks: { color: c.muted, callback: v => v + "h" }, grid: { color: c.border } }
+      }
+    }
+  });
+}
+
+function renderCobrancasChart() {
+  const c = getThemeColors();
+  const diasAntes = Number((dados.cobranca || {}).diasAntes || 3);
+  const itens = dados.clientes.map(cl => ({ cl, st: calcularStatusVencimento(cl) }));
+
+  const pagos = itens.filter(x => x.cl.pago);
+  const alerta = itens.filter(x => !x.cl.pago && x.st.diffDias <= diasAntes);
+  const futuros = itens.filter(x => !x.cl.pago && x.st.diffDias > diasAntes);
+
+  const subEl = document.getElementById("chart-cobranca-sub");
+  if (subEl) subEl.textContent = `${pagos.length} pagos • ${alerta.length} em alerta • ${futuros.length} futuros`;
+
+  mountChart("chart-cobranca-status", {
+    type: "doughnut",
+    data: {
+      labels: ["Pagos no mês", "Em alerta / vencendo", "A vencer (futuro)"],
+      datasets: [{
+        data: [pagos.length, alerta.length, futuros.length],
+        backgroundColor: [c.accent, c.amber, c.blue],
+        borderColor: c.surface,
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "62%",
+      plugins: {
+        legend: { position: "right", labels: { color: c.text, boxWidth: 12, font: { size: 12, weight: "600" } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const vals = [
+                pagos.reduce((a, x) => a + x.cl.valor, 0),
+                alerta.reduce((a, x) => a + x.cl.valor, 0),
+                futuros.reduce((a, x) => a + x.cl.valor, 0)
+              ];
+              return ` ${ctx.label}: ${ctx.parsed} (${fmtChartBRL(vals[ctx.dataIndex])})`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
 function renderFinancials() {
   const total = dados.clientes.reduce((acc, c) => acc + c.valor, 0);
   const qtdClientes = dados.clientes.length;
@@ -2050,6 +2649,9 @@ function renderFinancials() {
   const totalMinSemana = allSess.reduce((acc, s) => acc + (s.fim - s.ini), 0);
   const horasMesEstimadas = (totalMinSemana / 60) * 4;
   const ticketMedioHora = horasMesEstimadas > 0 ? total / horasMesEstimadas : 0;
+
+  const avulsosMesTotal = avulsosDoMes(mesChave(), false).reduce((acc, a) => acc + Number(a.valor || 0), 0);
+  const partAvulsos = (total + avulsosMesTotal) > 0 ? (avulsosMesTotal / (total + avulsosMesTotal)) * 100 : 0;
 
   const maiorPlano = qtdClientes > 0 ? Math.max(...dados.clientes.map(c => c.valor)) : 0;
   const menorPlano = qtdClientes > 0 ? Math.min(...dados.clientes.map(c => c.valor)) : 0;
@@ -2070,37 +2672,171 @@ function renderFinancials() {
       <div class="kpi-value" style="font-size:20px;">${dinheiro(maiorPlano)} <span style="font-size:13px; color:var(--text-muted); font-weight:600;">/ ${dinheiro(menorPlano)}</span></div>
       <div class="kpi-sub">Amplitude de mensalidades ativas</div>
     </div>
+    ${kpiCard("Receita Mensal Recorrente", dinheiro(total), `Soma dos ${qtdClientes} ${qtdClientes === 1 ? "plano ativo" : "planos ativos"}`, "", "kpi-accent")}
+    ${kpiCard("Participação dos Avulsos", `${partAvulsos.toFixed(1)}%`, `${dinheiro(avulsosMesTotal)} em avulsos neste mês`, "blue-border", "kpi-blue")}
   `;
 
-  const denom = total || 1;
+  const th = getThemeColors();
   const sorted = [...dados.clientes].sort((a, b) => b.valor - a.valor);
-  document.getElementById("finance-bars").innerHTML = sorted.map(c => {
-    const pct = ((c.valor / denom) * 100).toFixed(1);
-    return `
-      <div class="bar-row">
-        <div class="bar-header">
-          <span><strong>${c.nome}</strong> <span style="color:var(--text-muted);">(${c.horarios.length}x/sem • dia ${c.diaVencimento || 10})</span></span>
-          <span>${dinheiro(c.valor)} (${pct}%)</span>
-        </div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-      </div>`;
-  }).join("");
+  const denom = total || 1;
 
+  // Gráfico 1: Receita Mensal por Cliente (Barras Horizontais)
+  mountChart("chart-fin-clientes", {
+    type: "bar",
+    data: {
+      labels: sorted.map(c => c.nome),
+      datasets: [{
+        label: "Mensalidade",
+        data: sorted.map(c => c.valor),
+        backgroundColor: th.accent,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const v = ctx.parsed.x;
+              const pct = ((v / denom) * 100).toFixed(1);
+              return ` ${fmtChartBRL(v)} (${pct}%)`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { color: th.muted, callback: v => ocultarValores ? "•••" : "R$ " + v },
+          grid: { color: th.border }
+        },
+        y: {
+          ticks: { color: th.text, font: { weight: "600" } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+
+  // Gráfico 2: Ocupação por Dia da Semana (Colunas)
   const cfg = dados.config;
   const capDia = Math.max(1, paraMin(cfg.fim) - paraMin(cfg.inicio));
-  document.getElementById("day-stats").innerHTML = cfg.dias.map(d => {
+  const diasData = cfg.dias.map(d => {
     const ds = allSess.filter(s => s.dia === d);
     const min = ds.reduce((acc, s) => acc + (s.fim - s.ini), 0);
-    const pct = ((min / capDia) * 100).toFixed(0);
-    return `
-      <div class="bar-row">
-        <div class="bar-header">
-          <span><strong>${DIAS_FULL[d]}</strong> <span style="color:var(--text-muted);">(${ds.length} sessões • ${(min/60).toFixed(1)}h)</span></span>
-          <span>${pct}% ocupado</span>
-        </div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:var(--blue);"></div></div>
-      </div>`;
-  }).join("");
+    return {
+      label: DIAS_FULL[d].slice(0, 3),
+      pct: Number(((min / capDia) * 100).toFixed(1)),
+      horas: (min / 60).toFixed(1),
+      sessoes: ds.length
+    };
+  });
+
+  mountChart("chart-fin-dias", {
+    type: "bar",
+    data: {
+      labels: diasData.map(x => x.label),
+      datasets: [{
+        label: "Ocupação (%)",
+        data: diasData.map(x => x.pct),
+        backgroundColor: th.blue,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const item = diasData[ctx.dataIndex];
+              return ` ${item.pct}% ocupado (${item.horas}h • ${item.sessoes} sessões)`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { color: th.text, font: { weight: "600" } }, grid: { display: false } },
+        y: { beginAtZero: true, max: 100, ticks: { color: th.muted, callback: v => v + "%" }, grid: { color: th.border } }
+      }
+    }
+  });
+
+  // Gráfico 3: Composição da Receita (Planos vs Avulsos)
+  mountChart("chart-fin-composicao", {
+    type: "doughnut",
+    data: {
+      labels: ["Planos Recorrentes", "Avaliações & Avulsos"],
+      datasets: [{
+        data: [total, avulsosMesTotal],
+        backgroundColor: [th.accent, th.blue],
+        borderColor: th.surface,
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "62%",
+      plugins: {
+        legend: { position: "right", labels: { color: th.text, boxWidth: 12, font: { size: 12, weight: "600" } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.label}: ${fmtChartBRL(ctx.parsed)}`
+          }
+        }
+      }
+    }
+  });
+
+  // Gráfico 4: Valor Hora-Aula por Cliente
+  const horaPorCliente = [...dados.clientes].map(c => {
+    const minSem = c.horarios.reduce((acc, h) => acc + Number(h.duracao || 60), 0);
+    const horasMes = (minSem / 60) * 4;
+    return {
+      nome: c.nome,
+      valorHora: horasMes > 0 ? Number((c.valor / horasMes).toFixed(2)) : 0
+    };
+  }).sort((a, b) => b.valorHora - a.valorHora);
+
+  mountChart("chart-fin-hora-cliente", {
+    type: "bar",
+    data: {
+      labels: horaPorCliente.map(x => x.nome),
+      datasets: [{
+        label: "R$ / hora-aula",
+        data: horaPorCliente.map(x => x.valorHora),
+        backgroundColor: th.amber,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${fmtChartBRL(ctx.parsed.y)} / hora-aula`
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { color: th.muted, maxRotation: 35, minRotation: 0 }, grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          ticks: { color: th.muted, callback: v => ocultarValores ? "•••" : "R$ " + v },
+          grid: { color: th.border }
+        }
+      }
+    }
+  });
 }
 
 let mensalAno = new Date().getFullYear();
@@ -2148,27 +2884,21 @@ function renderMensal() {
   const el = document.getElementById("mensal-container");
   if (!el) return;
   const hoje = mesChave();
+  const totaisMensalidades = [];
+  const totaisAvulsos = [];
   const totais = [];
-  for (let m = 1; m <= 12; m++) totais.push(totalMes(mensalAno + "-" + String(m).padStart(2, "0")));
+  for (let m = 1; m <= 12; m++) {
+    const ch = mensalAno + "-" + String(m).padStart(2, "0");
+    const vMensal = Object.values(pagMes(ch)).reduce((acc, p) => acc + (Number(p.valor) || 0), 0);
+    const vAvulso = avulsosDoMes(ch, true).reduce((acc, a) => acc + (Number(a.valor) || 0), 0);
+    totaisMensalidades.push(vMensal);
+    totaisAvulsos.push(vAvulso);
+    totais.push(vMensal + vAvulso);
+  }
   const totalAno = totais.reduce((a, b) => a + b, 0);
   const mesesComReceita = totais.filter(t => t > 0).length;
   const media = mesesComReceita ? totalAno / mesesComReceita : 0;
-  const maxT = Math.max(...totais, 1);
   const iMelhor = totais.indexOf(Math.max(...totais));
-
-  const barras = totais.map((t, i) => {
-    const chave = mensalAno + "-" + String(i + 1).padStart(2, "0");
-    const sel = chave === mensalMes;
-    const pct = (t / maxT) * 100;
-    return `
-      <div class="bar-row" style="cursor:pointer;${sel ? "background:var(--surface-2);border-radius:8px;padding:6px 8px;margin-left:-8px;margin-right:-8px;" : ""}" onclick="selecionarMes('${chave}')">
-        <div class="bar-header">
-          <span><strong>${MESES[i]}</strong>${chave === hoje ? ' <span style="color:var(--text-muted);">(mês atual)</span>' : ""}</span>
-          <span>${t > 0 ? dinheiro(t) : "—"}</span>
-        </div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;${sel ? "background:var(--blue);" : ""}"></div></div>
-      </div>`;
-  }).join("");
 
   const pm = pagMes(mensalMes);
   const linhas = dados.clientes.map(c => ({ id: c.id, nome: c.nome, valor: pm["c" + c.id] ? pm["c" + c.id].valor : c.valor, pago: !!pm["c" + c.id], pagoEm: pm["c" + c.id] ? pm["c" + c.id].pagoEm : "", removido: false }));
@@ -2209,21 +2939,37 @@ function renderMensal() {
 
   el.innerHTML = `
     <div class="kpi-grid" style="margin-bottom:16px;">
+      ${cardsFinanceirosMes()}
+      ${cardTaxaRecebimento()}
+      ${cardVariacaoMes()}
       <div class="kpi-card"><div class="kpi-label">Total em ${mensalAno}</div><div class="kpi-value kpi-accent">${dinheiro(totalAno)}</div><div class="kpi-sub">${mesesComReceita} ${mesesComReceita === 1 ? "mês" : "meses"} com recebimentos</div></div>
       <div class="kpi-card blue-border"><div class="kpi-label">Média mensal</div><div class="kpi-value kpi-blue">${dinheiro(media)}</div><div class="kpi-sub">considerando meses com receita</div></div>
       <div class="kpi-card amber-border"><div class="kpi-label">Melhor mês</div><div class="kpi-value">${totalAno > 0 ? MESES[iMelhor] : "—"}</div><div class="kpi-sub">${totalAno > 0 ? dinheiro(totais[iMelhor]) : "sem dados ainda"}</div></div>
     </div>
     <div class="two-col">
-      <div class="panel-card">
-        <h3>
-          <span>Faturamento por mês</span>
-          <span style="display:inline-flex;align-items:center;gap:8px;">
-            <button class="sm" onclick="setAnoMensal(-1)" aria-label="Ano anterior">‹</button>
-            <strong>${mensalAno}</strong>
-            <button class="sm" onclick="setAnoMensal(1)" aria-label="Próximo ano">›</button>
-          </span>
-        </h3>
-        ${barras}
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="panel-card">
+          <h3>
+            <span>Faturamento por mês <span class="chart-hint">(clique na coluna)</span></span>
+            <span style="display:inline-flex;align-items:center;gap:8px;">
+              <button class="sm" onclick="setAnoMensal(-1)" aria-label="Ano anterior">‹</button>
+              <strong>${mensalAno}</strong>
+              <button class="sm" onclick="setAnoMensal(1)" aria-label="Próximo ano">›</button>
+            </span>
+          </h3>
+          <div class="chart-box tall">
+            <canvas id="chart-mensal-ano"></canvas>
+          </div>
+        </div>
+        <div class="panel-card">
+          <h3>
+            <span>Caixa de ${nomeMes(mensalMes)}</span>
+            <span class="chart-hint">Recebido vs. Em aberto</span>
+          </h3>
+          <div class="chart-box sm">
+            <canvas id="chart-mensal-caixa"></canvas>
+          </div>
+        </div>
       </div>
       <div class="panel-card">
         <h3>
@@ -2250,6 +2996,86 @@ function renderMensal() {
         </div>
       </div>
     </div>`;
+
+  const th = getThemeColors();
+  const idxSelecionado = Number(mensalMes.slice(5)) - 1;
+
+  // Gráfico de colunas Jan-Dez interativo (Mensalidades + Avulsos)
+  mountChart("chart-mensal-ano", {
+    type: "bar",
+    data: {
+      labels: MESES.map(m => m.slice(0, 3)),
+      datasets: [
+        {
+          label: "Mensalidades",
+          data: totaisMensalidades,
+          backgroundColor: MESES.map((_, i) => i === idxSelecionado ? th.blue : th.accent),
+          borderRadius: 5
+        },
+        {
+          label: "Avulsos",
+          data: totaisAvulsos,
+          backgroundColor: th.amber,
+          borderRadius: 5
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (_, elements) => {
+        if (elements && elements.length > 0) {
+          const idx = elements[0].index;
+          const chave = mensalAno + "-" + String(idx + 1).padStart(2, "0");
+          selecionarMes(chave);
+        }
+      },
+      plugins: {
+        legend: { labels: { color: th.text, font: { size: 12, weight: "600" } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ${fmtChartBRL(ctx.parsed.y)}`
+          }
+        }
+      },
+      scales: {
+        x: { stacked: true, ticks: { color: th.text, font: { weight: "600" } }, grid: { display: false } },
+        y: {
+          stacked: true,
+          beginAtZero: true,
+          ticks: { color: th.muted, callback: v => ocultarValores ? "•••" : "R$ " + v },
+          grid: { color: th.border }
+        }
+      }
+    }
+  });
+
+  // Gráfico Rosca: Recebido vs Em aberto do mês selecionado
+  mountChart("chart-mensal-caixa", {
+    type: "doughnut",
+    data: {
+      labels: ["Recebido (Mensalidades)", "Recebido (Avulsos)", "Em aberto"],
+      datasets: [{
+        data: [recebidoMensal, recebidoAvulsos, emAberto],
+        backgroundColor: [th.accent, th.blue, th.amber],
+        borderColor: th.surface,
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "62%",
+      plugins: {
+        legend: { position: "right", labels: { color: th.text, boxWidth: 12, font: { size: 12, weight: "600" } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.label}: ${fmtChartBRL(ctx.parsed)}`
+          }
+        }
+      }
+    }
+  });
 }
 
 function switchTab(btn) {
@@ -2258,6 +3084,10 @@ function switchTab(btn) {
   btn.classList.add("active");
   document.getElementById(btn.dataset.tab).classList.add("active");
   closeSidebar();
+  if (btn.dataset.tab === "tab-vagas") renderVagasChart();
+  if (btn.dataset.tab === "tab-cobrancas") renderCobrancasChart();
+  if (btn.dataset.tab === "tab-financeiro") renderFinancials();
+  if (btn.dataset.tab === "tab-mensal") renderMensal();
 }
 
 function toggleSidebar() {
